@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cài đặt · tacnghiep.dev</title>
+<style>
+*{box-sizing:border-box}body{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f6fb;margin:0;color:#1b2733}
+header{background:#0b57d0;color:#fff;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}header a{color:#fff}header b{font-size:16px}#who{margin-left:auto;opacity:.9}
+main{max-width:900px;margin:14px auto;padding:0 12px}.card{background:#fff;border-radius:12px;box-shadow:0 1px 8px #0001;padding:14px 16px;margin-bottom:12px}
+h2{margin:0 0 8px;font-size:16px}select{padding:8px;border:1px solid #b9c5d3;border-radius:8px;font:inherit;min-height:40px;background:#fff}input{padding:8px;border:1px solid #b9c5d3;border-radius:8px;font:inherit}
+button{padding:8px 12px;border:0;border-radius:8px;background:#0b57d0;color:#fff;cursor:pointer;font:inherit}button.g{background:#e8eef7;color:#0b57d0}button.rl{background:#fbe9e7;color:#b3261e}button.sm{padding:5px 9px;font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.grow{flex:1;min-width:170px}.note{color:#51606f;font-size:13px;line-height:1.45}
+.msg{min-height:1.2em;margin:6px 0}.msg.err{color:#b3261e}.msg.ok{color:#146c2e}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #e3e9f0;text-align:left}
+code{background:#eef2f7;padding:2px 5px;border-radius:5px;word-break:break-all}.hide{display:none!important}
+button{min-height:40px}input{min-height:40px}
+@media(max-width:600px){body{font-size:15px}input{font-size:16px}header{padding:10px 12px}#who{margin-left:0;width:100%;font-size:13px}main{padding:0 10px calc(16px + env(safe-area-inset-bottom))}.card{padding:12px}table,thead,tbody,tr,td,th{display:block}tr:first-child th{display:none}tr{border-bottom:1px solid #e3e9f0;padding:6px 0}td{border:0;padding:3px 0}.row>*{flex:1 1 100%}}
+</style></head>
+<body><header><b id="title">Cài đặt</b><a href="/app">Về màn hình làm việc</a><span id="who"></span><a href="#" id="out">Thoát</a></header>
+<main>
+<div class="msg" id="msg" role="status"></div>
+<section class="card hide pe" id="mo-rong">
+ <h2>Phần mở rộng cho cán bộ, công chức, viên chức, đảng viên</h2>
+ <p class="note">Tác nghiệp mặc định là sổ tay công việc chung. Nếu anh/chị cần, bật phần mở rộng để có thêm: mẫu hạn pháp định (công tác cán bộ, đảng viên), tính xếp loại cuối kỳ, sổ công văn, nhân sự, thu báo cáo và lĩnh vực theo công tác đảng, cán bộ. Tắt lúc nào cũng được; việc và ghi chú đã ghi vẫn giữ nguyên.</p>
+ <p class="note" id="tst"></p>
+ <div class="row"><select id="trk" class="grow"><option value="none">Không dùng phần mở rộng</option><option value="nd335">Cán bộ, công chức: xếp loại theo Nghị định 335/2025</option><option value="nd233">Viên chức: xếp loại theo Nghị định 233/2025</option></select><button id="tsv">Lưu</button></div>
+ <div id="partyCard">
+ <h2 style="margin-top:16px">Thông tin đảng viên</h2>
+ <p class="note">Nếu anh/chị là đảng viên, bật mục này để màn hình Tính xếp loại tự thêm phần so sánh với cách xếp loại đảng viên theo Quy định 227-QĐ/TW; bật mục này cũng mở phần mở rộng. Thông tin này có thể là dữ liệu cá nhân nhạy cảm nên chỉ được lưu khi anh/chị đồng ý riêng. Bên quản trị không xem và không đặt được. Tắt lúc nào cũng được; khi tắt, thông tin bị xóa.</p>
+ <p class="note" id="pst"></p>
+ <label class="row"><input type="checkbox" id="pc"><span class="grow">Tôi đồng ý để Tác nghiệp lưu thông tin tôi là đảng viên, chỉ để tính xếp loại.</span></label>
+ <div class="row"><button id="pon">Bật</button><button class="g" id="poff">Tắt và xóa thông tin này</button></div>
+ </div>
+</section>
+<section class="card hide" id="agentCard">
+ <h2>Mã nối Claude, AI khác</h2>
+ <p class="note">Mỗi mã chỉ dùng được cho đúng không gian này (đọc và ghi công việc). Gửi trong tiêu đề <code>Authorization: Bearer &lt;mã&gt;</code>. Thu hồi được bất cứ lúc nào.</p>
+ <p class="note hide pe">Không gian cá nhân đã bật mã hóa dữ liệu: mã nối AI chỉ thấy bản đã khóa, không đọc hay ghi được nội dung. Muốn AI làm việc với nội dung thì anh/chị dán nội dung vào cuộc trò chuyện với AI.</p>
+ <table id="at"></table><div class="row"><input id="an" placeholder="Tên (vd: Claude)" class="grow"><button id="aadd">Tạo mã</button></div><div id="tok"></div>
+</section>
+<section class="card hide" id="bakCard">
+ <h2>Sao lưu dữ liệu</h2>
+ <div class="row"><button class="g" id="exp">Tải bản sao lưu toàn bộ dữ liệu (JSON)</button></div>
+ <p class="note hide pe">Với không gian cá nhân đã bật mã hóa, bản sao lưu là bản đã khóa; chỉ mở được bằng khóa dữ liệu của anh/chị.</p>
+ <h2 style="margin-top:14px">Nhật ký thay đổi gần đây</h2><table id="au"></table>
+</section>
+<section class="card"><h2>Ủng hộ Tác nghiệp</h2><p class="note">Tác nghiệp là dự án phi lợi nhuận, miễn phí cho tài khoản cá nhân. Nếu thấy có ích, anh/chị có thể <a href="/ung-ho" target="_blank" rel="noopener">mời một ly cà phê</a>. Hoàn toàn tự nguyện.</p></section>
+<section class="card hide pe" id="delCard">
+ <h2>Xóa tài khoản cá nhân</h2>
+ <p class="note">Xóa hẳn không gian cá nhân và toàn bộ dữ liệu trên máy chủ, kể cả mã nối AI. Không khôi phục được. Muốn giữ lại thì tải bản sao lưu ở trên trước khi xóa.</p>
+ <div class="row"><input id="dc" placeholder="Gõ XÓA để xác nhận" class="grow" autocomplete="off"><button class="rl" id="dgo">Xóa hẳn tài khoản</button></div>
+</section>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)},T="";try{T=localStorage.getItem("tn_tenant")||""}catch(e){}
+var FN={items:"Công việc",docs:"Văn bản",units:"Đơn vị",requests:"Yêu cầu báo cáo",staff:"Cán bộ",evals:"Xếp loại"};
+function api(p,b){var o={credentials:"same-origin",headers:{"x-tenant":T}};if(b!==undefined){o.method="POST";o.headers["content-type"]="application/json";o.body=JSON.stringify(b)}
+ return fetch("/api"+p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(r.status===401){location.href="/login.html"}if(!r.ok)throw new Error(j.error||("Lỗi "+r.status));return j})})}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=String(txt);return e}
+function say(t,ok){var e=$("msg");e.textContent=t||"";e.className="msg "+(ok?"ok":"err")}
+function fmt(s){return s?String(s).slice(0,16).replace("T"," "):""}
+function fill(tbl,head,rows){tbl.textContent="";var h=el("tr");head.forEach(function(x){h.appendChild(el("th",null,x))});tbl.appendChild(h);rows.forEach(function(r){var tr=el("tr");r.forEach(function(c){var td=el("td");if(c&&c.nodeType)td.appendChild(c);else td.textContent=c==null?"":String(c);tr.appendChild(td)});tbl.appendChild(tr)})}
+function loadAgents(){api("/t/agents").then(function(j){fill($("at"),["Tên","Tạo lúc","Dùng gần nhất",""],j.agents.map(function(a){var b=el("button","rl sm","Thu hồi");b.onclick=function(){if(confirm("Thu hồi mã của "+a.name+"? Mã này sẽ không dùng được nữa."))api("/t/agent/revoke",{id:a.id}).then(loadAgents).catch(function(e){say(e.message)})};return [a.name,fmt(a.createdAt),a.lastUsed?fmt(a.lastUsed):"chưa dùng",b]}))}).catch(function(){})}
+function loadAudit(){api("/audit").then(function(j){fill($("au"),["Lúc","Ai","Số thay đổi","Phần"],j.audit.slice(0,40).map(function(a){return [fmt(a.at),a.by,a.n,(a.paths||[]).map(function(p){var c=String(p).split("/")[0];return FN[c]||c}).filter(function(v,k,s){return s.indexOf(v)===k}).join(", ")]}))}).catch(function(){})}
+$("aadd").onclick=function(){api("/t/agent",{name:$("an").value.trim()}).then(function(j){var d=$("tok");d.textContent="Mã chỉ hiện một lần, hãy lưu ngay: ";d.appendChild(el("code",null,j.token));$("an").value="";loadAgents()}).catch(function(e){say(e.message)})};
+$("exp").onclick=function(){api("/export").then(function(j){var a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:"application/json"}));a.download="sao-luu-"+new Date().toISOString().slice(0,10)+".json";a.click()}).catch(function(e){say(e.message)})};
+$("dgo").onclick=function(){if($("dc").value.trim().toUpperCase()!=="XÓA"){say("Gõ chữ XÓA vào ô để xác nhận.");return}if(!confirm("Xóa hẳn tài khoản cá nhân và toàn bộ dữ liệu? Không khôi phục được."))return;
+ api("/me/delete",{confirm:"XÓA"}).then(function(){try{indexedDB.deleteDatabase("tn-e2ee");localStorage.removeItem("tn_tenant")}catch(e){}return fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"})}).then(function(){location.href="/"}).catch(function(e){say(e.message)})};
+$("out").onclick=function(e){e.preventDefault();(function(){try{indexedDB.deleteDatabase("tn-e2ee")}catch(e){}})(),fetch("/api/auth/logout",{method:"POST",credentials:"same-origin"}).then(function(){location.href="/"})};
+function partyShow(on){$("pst").textContent=on?"Đang bật: Tác nghiệp đang lưu thông tin anh/chị là đảng viên.":"Đang tắt: Tác nghiệp không lưu thông tin này.";$("pon").disabled=!!on;$("poff").disabled=!on;$("pc").checked=false}
+$("pon").onclick=function(){if(!$("pc").checked){say("Đánh dấu ô đồng ý trước khi bật.");return}api("/me/party",{on:true,consent:true}).then(function(j){partyShow(j.party);say("Đã bật thông tin đảng viên.",true)}).catch(function(e){say(e.message)})};
+var TRK={none:"Đang tắt: bạn đang dùng sổ tay công việc chung.",nd335:"Đang bật cho cán bộ, công chức (Nghị định 335/2025).",nd233:"Đang bật cho viên chức (Nghị định 233/2025)."};
+function trkShow(v){v=TRK[v]?v:"none";$("trk").value=v;$("tst").textContent=TRK[v]}
+$("tsv").onclick=function(){api("/me/track",{track:$("trk").value}).then(function(j){trkShow(j.track);say(j.track==="none"?"Đã tắt phần mở rộng.":"Đã bật phần mở rộng. Về màn hình làm việc để dùng.",true)}).catch(function(e){say(e.message)})};
+$("poff").onclick=function(){api("/me/party",{on:false}).then(function(j){partyShow(j.party);say("Đã tắt và xóa thông tin đảng viên.",true)}).catch(function(e){say(e.message)})};
+api("/me").then(function(me){$("who").textContent=me.email;var ts=me.tenants||[],t=ts.filter(function(x){return x.tenant===T})[0]||(ts.length===1?ts[0]:null);
+ if(!t){say("Chưa chọn nơi làm việc. Về trang đăng nhập để chọn.");return}T=t.tenant;
+ var personal=t.kind==="personal",own=personal||t.role==="owner"||t.role==="admin";
+ $("title").textContent=personal?"Cài đặt không gian cá nhân":"Cài đặt "+t.name;
+ if(personal)[].forEach.call(document.querySelectorAll(".pe"),function(x){x.classList.remove("hide")});
+ if(personal){partyShow(!!(t.profile&&t.profile.party));trkShow((t.profile||{}).track)}
+ if(!own){say("Tài khoản này không có mục cài đặt nào.");return}
+ if(!t.modules||t.modules.indexOf("ai")>=0){$("agentCard").classList.remove("hide");loadAgents()}
+ $("bakCard").classList.remove("hide");loadAudit();
+}).catch(function(){location.href="/login.html"});
+</script></body></html>

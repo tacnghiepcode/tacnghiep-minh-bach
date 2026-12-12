@@ -1,0 +1,139 @@
+{
+ "name": "tacnghiep.dev",
+ "note": "Mã băm SHA-256 của mã chạy trên máy người dùng. Đối chiếu: https://tacnghiep.dev/ma-nguon/<tên tệp>",
+ "root": "fa3643f0f7d3f3bf2bfd99285a83af7eeee403470c18095ae8d11648741cf62b",
+ "files": [
+  {
+   "path": "app-shell.htm",
+   "sha256": "06b21e025a8730bb428e5000638de2410c1585b64e454757290063857283a4b4",
+   "bytes": 165660,
+   "kind": "own"
+  },
+  {
+   "path": "caidat.htm",
+   "sha256": "15d177d93c748eb3d735430fbfd6add9087c8aabd3008dc98e88ea30d7a96cf1",
+   "bytes": 11772,
+   "kind": "own"
+  },
+  {
+   "path": "login.html",
+   "sha256": "dbfcdd09e7e078f744ae0d42f24aa0c5d0e1af130ed47164d1ba8461eba35656",
+   "bytes": 8898,
+   "kind": "own"
+  },
+  {
+   "path": "shim.js",
+   "sha256": "137ff150890e0f050fd8fc1ee33a1b7d6147dbe6135e47a89c6a013a213d47f2",
+   "bytes": 45835,
+   "kind": "own"
+  },
+  {
+   "path": "e2ee.js",
+   "sha256": "f9e412881c29ec4c829514bb3788d20413be53e05975a02188136c8a3b17b280",
+   "bytes": 6800,
+   "kind": "own"
+  },
+  {
+   "path": "notes.js",
+   "sha256": "e18ed95fd62325e2b017374031b56987d01787b54a8fa208e2fca125b5d2af77",
+   "bytes": 134288,
+   "kind": "own"
+  },
+  {
+   "path": "kpi.js",
+   "sha256": "445a7f870b6377c6b86a5227e798e15901946e9bb9027fcbfc828caeae0ea7ae",
+   "bytes": 9615,
+   "kind": "own"
+  },
+  {
+   "path": "share.js",
+   "sha256": "55a6cbb07d3664be0c29cf857f4f252c4f29b35da1b224563f76e52edea7d3dc",
+   "bytes": 5185,
+   "kind": "own"
+  },
+  {
+   "path": "share.css",
+   "sha256": "89098b10b12f20a8608cb74a0b069bf292a2937ed8920839df12ec4099889993",
+   "bytes": 1564,
+   "kind": "own"
+  },
+  {
+   "path": "clip.js",
+   "sha256": "8281ad2ceae022e9194f78de20a77877da9151089296dfb257e6f22ee9a4c15a",
+   "bytes": 2325,
+   "kind": "own"
+  },
+  {
+   "path": "sw.js",
+   "sha256": "12dcfd2c4278fd75895bd80a262a7e71364f5e3aea339437b3702bf0eec8dc97",
+   "bytes": 1648,
+   "kind": "own"
+  },
+  {
+   "path": "drive-cb.js",
+   "sha256": "35c50784dc611ac0a24d6163293ac76ba1704d9659b7167ddad6c821038b6092",
+   "bytes": 896,
+   "kind": "own"
+  },
+  {
+   "path": "manifest.webmanifest",
+   "sha256": "730ca6e5ff21c7166f317d10e630501ee8b52c31459684d008ee7d6c76b095b6",
+   "bytes": 332,
+   "kind": "own"
+  },
+  {
+   "path": "site.css",
+   "sha256": "7e43674bd703ab246d05217c3a9491e968bcb640d677398b32eeb40dc7f5a5f1",
+   "bytes": 8800,
+   "kind": "own"
+  },
+  {
+   "path": "ocr/LICENSE-tesseract.js.txt",
+   "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1",
+   "bytes": 11357,
+   "kind": "third-party"
+  },
+  {
+   "path": "ocr/core/LICENSE.txt",
+   "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08",
+   "bytes": 11358,
+   "kind": "third-party"
+  },
+  {
+   "path": "ocr/core/tesseract-core-lstm.wasm.js",
+   "sha256": "eef5f8b2f8e20e150680b20adaec4a60babafee3adbe8a94583c81fee46e8680",
+   "bytes": 3896484,
+   "kind": "third-party"
+  },
+  {
+   "path": "ocr/core/tesseract-core-simd-lstm.wasm.js",
+   "sha256": "c58b46a4c796c0b8afccf77591d5b875b6896b45d402bbce8caa6f5362447b38",
+   "bytes": 3899472,
+   "kind": "third-party"
+  },
+  {
+   "path": "ocr/lang/NOTICE.txt",
+   "sha256": "9c2a9c9fd69a890b0d086279369c47c0771e7b4611a5b908842249e514e0f207",
+   "bytes": 145,
+   "kind": "third-party"
+  },
+  {
+   "path": "ocr/lang/vie.traineddata.gz",
+   "sha256": "2284f610f262a1b19ec8df9f196b9ff6ce38ddb4a66329e998941df4b8961c8d",
+   "bytes": 1423003,
+   "kind": "third-party"
+  },
+  {
+   "path": "ocr/tesseract.min.js",
+   "sha256": "000c27d9cd0def655f77b36c72a389c0ab13793aa31cb4d7aab56d09c0afbc7e",
+   "bytes": 62961,
+   "kind": "third-party"
+  },
+  {
+   "path": "ocr/worker.min.js",
+   "sha256": "576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d",
+   "bytes": 111307,
+   "kind": "third-party"
+  }
+ ]
+}

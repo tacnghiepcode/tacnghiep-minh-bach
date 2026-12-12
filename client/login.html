@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Đăng nhập · tacnghiep.dev</title>
+<style>body{font:15px system-ui,sans-serif;background:#f3f6fb;margin:0;display:grid;place-items:center;min-height:100vh}
+.c{background:#fff;border-radius:14px;box-shadow:0 2px 14px #0002;padding:28px;max-width:380px;width:92%}
+h1{font-size:20px;margin:0 0 4px}p{color:#51606f;margin:6px 0 16px}button.t{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid #cfd8e3;border-radius:10px;background:#fff;font-size:15px;cursor:pointer}
+button.t:hover{background:#eef4ff}label.k{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:14px}label.k input{margin-top:3px}button.p{padding:10px 14px;border:0;border-radius:10px;background:#0b57d0;color:#fff;font-size:15px;cursor:pointer;margin-top:8px}button.p:disabled{background:#9aa9bd;cursor:default}.f{margin-top:12px;font-size:13px}.f a{color:#0b57d0}.m{color:#b3261e;margin-top:10px;min-height:1em}small{color:#6b7a8a}
+@media(max-width:480px){body{place-items:start center;padding:24px 0}.c{padding:22px 18px;width:94%}}
+button.t,button.p{min-height:46px}label.k{padding:6px 0}label.k input{width:20px;height:20px;flex:none}#de,#sn,#st{font-size:16px!important;min-height:44px;border-radius:10px;border:1px solid #cfd8e3;width:100%;box-sizing:border-box;padding:8px;margin:6px 0;background:#fff;color:inherit}
+@media(prefers-color-scheme:dark){body{background:#0f1419;color:#e6e9ee}.c{background:#1a2028;box-shadow:0 2px 14px #0008}p,small{color:#9aa5b4}button.t{background:#1a2028;color:#e6e9ee;border-color:#2b333e}button.t:hover{background:#222a34}.f a{color:#a8c7fa}.m{color:#f2b8b5}#de,#sn,#st{background:#0f1419;color:#e6e9ee;border-color:#2b333e}}
+</style></head>
+<body><div class="c"><h1>tacnghiep.dev</h1><p>Quản lý công việc, đánh giá, xếp loại. Đăng nhập bằng tài khoản Google. Tài khoản cá nhân miễn phí, dữ liệu được mã hóa ngay trên máy của bạn.</p>
+<div id="g"></div><div id="dev" hidden><input id="de" placeholder="email thử" style="width:100%;padding:8px;box-sizing:border-box"><button class="t" id="db">Đăng nhập thử</button></div>
+<div id="cons" hidden></div><div id="list"></div><div class="m" id="msg"></div><small>Mỗi không gian có dữ liệu riêng, tách biệt hoàn toàn với không gian khác.</small><div class="f"><a href="/privacy.html">Chính sách xử lý dữ liệu</a> · <a href="/terms.html">Điều khoản sử dụng</a> · <a href="/ung-ho">Ủng hộ ly cà phê</a></div></div>
+<script>
+var $=function(i){return document.getElementById(i)};
+function msg(t){$("msg").textContent=t||""}
+function setTenant(id){try{localStorage.setItem("tn_tenant",id)}catch(e){}location.href="/app"}
+function chooser(me){
+  $("g").hidden=true;$("dev").hidden=true;var L=$("list");L.textContent="";
+  function adm(){(me.links||[]).forEach(function(x){var a=document.createElement("button");a.className="t";a.textContent=x.label;a.onclick=function(){location.href=x.href};L.appendChild(a)})}
+  if(!me.tenants.length){if(me.links&&me.links.length)adm();if(CFG.signup){signup(me);return}if(!(me.links&&me.links.length))msg("Tài khoản "+me.email+" chưa có không gian làm việc. Hiện chưa mở đăng ký mới, vui lòng quay lại sau.");return}
+  if(me.tenants.length===1&&!(me.links&&me.links.length)){setTenant(me.tenants[0].tenant);return}
+  var h=document.createElement("p");h.textContent="Chọn nơi làm việc:";L.appendChild(h);
+  me.tenants.forEach(function(t){var b=document.createElement("button");b.className="t";b.textContent=t.kind==="personal"?"Không gian cá nhân":t.name+" ("+({owner:"chủ sở hữu",admin:"toàn quyền",member:"thành viên",viewer:"chỉ xem"}[t.role]||t.role)+")";b.onclick=function(){setTenant(t.tenant)};L.appendChild(b)});
+  adm();
+}
+function signup(me){
+  var L=$("list"),h=document.createElement("p");h.textContent="Tạo sổ tay công việc cá nhân miễn phí cho "+me.email+". Chỉ bạn xem được nội dung: bước sau bạn đặt mật khẩu dữ liệu, mọi thứ được khóa ngay trên máy bạn. Bên vận hành không lưu tên hay email của bạn ở dạng đọc được.";L.appendChild(h);
+  var b=document.createElement("button");b.className="p";b.textContent="Tạo không gian cá nhân";L.appendChild(b);
+  var hx=document.createElement("p");hx.style.fontSize="13px";hx.textContent="Cán bộ, công chức, viên chức, đảng viên có thể bật thêm phần mở rộng (mẫu hạn pháp định, tính xếp loại, sổ công văn) trong Cài đặt khi cần.";L.appendChild(hx);
+  b.onclick=function(){b.disabled=true;msg("");fetch("/api/signup",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:"{}"})
+    .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Không tạo được");return j})}).then(function(j){setTenant(j.id)}).catch(function(e){msg(e.message);b.disabled=false})};
+}
+function consent(me){
+  $("g").hidden=true;$("dev").hidden=true;var C=$("cons");C.hidden=false;C.textContent="";
+  var h=document.createElement("p");h.textContent="Trước khi dùng, anh/chị đọc Chính sách xử lý dữ liệu và đánh dấu từng mục dưới đây. Không mục nào được đánh dấu sẵn.";C.appendChild(h);
+  var items=[["account","Cho phép dùng email và tên hiển thị Google để đăng nhập, và để phân quyền khi bạn tham gia không gian của một tổ chức."],["work","Cho phép lưu dữ liệu công việc và ghi chú bạn hoặc tổ chức nhập vào trên máy chủ Cloudflare, có thể đặt ngoài Việt Nam. Với tài khoản cá nhân đã bật mã hóa, máy chủ chỉ giữ bản đã khóa."],["audit","Cho phép ghi nhật ký thao tác (ai sửa gì, lúc nào) để bảo đảm an toàn và truy vết."]],box={};
+  items.forEach(function(x){var l=document.createElement("label");l.className="k";var i=document.createElement("input");i.type="checkbox";i.checked=false;box[x[0]]=i;l.appendChild(i);l.appendChild(document.createTextNode(x[1]));C.appendChild(l)});
+  var a=document.createElement("a");a.href="/privacy.html";a.target="_blank";a.rel="noopener";a.textContent="Đọc Chính sách xử lý dữ liệu";a.style.fontSize="13px";C.appendChild(a);
+  var b=document.createElement("button");b.className="p";b.textContent="Xác nhận và tiếp tục";b.disabled=true;C.appendChild(b);
+  function upd(){b.disabled=!items.every(function(x){return box[x[0]].checked})}
+  items.forEach(function(x){box[x[0]].onchange=upd});
+  b.onclick=function(){var pu={};items.forEach(function(x){pu[x[0]]=box[x[0]].checked});b.disabled=true;
+    fetch("/api/consent",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({version:me.policyVersion,purposes:pu})})
+      .then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Không ghi nhận được");return j})})
+      .then(function(){C.hidden=true;after()}).catch(function(e){msg(e.message);upd()})};
+}
+var CFG={};
+function after(){fetch("/api/me",{credentials:"same-origin"}).then(function(r){return r.ok?r.json():null}).then(function(me){if(!me||!me.tenants)return;if(!me.consent)consent(me);else chooser(me)})}
+function login(cred){fetch("/api/auth/google",{method:"POST",credentials:"same-origin",headers:{"content-type":"application/json"},body:JSON.stringify({credential:cred})}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||"Lỗi đăng nhập");return j})}).then(after).catch(function(e){msg(e.message)})}
+fetch("/api/config").then(function(r){return r.json()}).then(function(c){CFG=c;
+  if(c.dev){$("dev").hidden=false;$("db").onclick=function(){login("dev:"+$("de").value)}}
+  if(c.googleClientId){var s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.onload=function(){google.accounts.id.initialize({client_id:c.googleClientId,callback:function(r){login(r.credential)}});google.accounts.id.renderButton($("g"),{theme:"outline",size:"large",text:"signin_with",locale:"vi"})};document.head.appendChild(s)}
+  else if(!c.dev)msg("Chưa cấu hình GOOGLE_CLIENT_ID.");
+  if(c.session==="missing")msg("Máy chủ chưa có khóa phiên SESSION_SECRET, nên chưa đăng nhập được. Người vận hành cần đặt khóa này trong Cloudflare (Worker tacnghiep > Settings > Variables and Secrets, kiểu Secret) rồi tải lại trang.");
+  else if(c.session==="short")msg("Khóa phiên SESSION_SECRET quá ngắn. Người vận hành cần đặt lại khóa dài ít nhất 32 ký tự trong Cloudflare.");
+  after();
+});
+</script></body></html>

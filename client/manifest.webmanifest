@@ -1,0 +1,1 @@
+{"name":"Tác nghiệp","short_name":"Tác nghiệp","start_url":"/app","display":"standalone","background_color":"#1a1714","theme_color":"#8f1d1d","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}],"share_target":{"action":"/clip","method":"GET","params":{"title":"title","text":"text","url":"url"}}}
