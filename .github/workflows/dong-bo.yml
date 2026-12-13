@@ -1,0 +1,43 @@
+name: Cập nhật mã từ tacnghiep.dev
+
+# Chạy tay ở tab Actions, nhập mã băm gộp (dòng root trên trang https://tacnghiep.dev/bao-mat).
+# Công cụ tải bản kê và từng tệp đang phát, đối chiếu mã băm, khớp hết mới ghi vào kho.
+on:
+  workflow_dispatch:
+    inputs:
+      root:
+        description: "Mã băm gộp (root) đang công bố"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  dong-bo:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tải và đối chiếu
+        env:
+          ROOT: ${{ inputs.root }}
+        run: |
+          set -euo pipefail
+          curl -fsSL https://tacnghiep.dev/minh-bach.json -o minh-bach.json
+          [ "$(jq -r .root minh-bach.json)" = "$ROOT" ] || { echo "root trên trang không khớp mã đã nhập"; exit 1; }
+          jq -r '.files[] | .sha256 + "  " + .path' minh-bach.json > SHA256SUMS
+          [ "$(sha256sum SHA256SUMS | cut -d' ' -f1)" = "$ROOT" ] || { echo "SHA256SUMS không khớp root"; exit 1; }
+          mkdir -p client
+          jq -r '.files[] | select(.kind == "own") | .path' minh-bach.json | while read -r f; do
+            curl -fsSL "https://tacnghiep.dev/ma-nguon/$f" -o "client/$f"
+          done
+          cd client && grep -v '  ocr/' ../SHA256SUMS | sha256sum -c -
+      - name: Ghi vào kho
+        env:
+          ROOT: ${{ inputs.root }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add -A minh-bach.json SHA256SUMS client
+          if git diff --cached --quiet; then echo "Không có gì thay đổi"; exit 0; fi
+          git commit -m "Phiên bản ${ROOT:0:8}: mã chạy trên máy người dùng và mã băm"
+          git push
