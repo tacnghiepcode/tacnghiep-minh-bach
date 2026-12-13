@@ -185,12 +185,14 @@
     if (on) {
       try { localStorage.setItem("tn_off:" + t, "1"); } catch (e) { }
       OFF.on = !!KEY && window.TN_KIND === "personal"; if (!OFF.on) return Promise.resolve();
+      if (KB && KB.srv) window.TNE2E.remember(t, KEY);
       return Promise.all([ME ? oput("me", ME) : null, KB ? oput(okey("key"), { kb: KB }) : null, RAW ? oput(okey("data"), JSON.parse(RAW)) : null]).then(function () {
         try { window.dispatchEvent(new Event("tn-off-on")); } catch (e) { }
-        try { if (navigator.serviceWorker && location.protocol === "https:") navigator.serviceWorker.ready.then(function () { ["/app", "/e2ee.js", "/shim.js", "/notes.js", "/kpi.js", "/manifest.webmanifest", "/icon.svg"].forEach(function (f) { fetch(f, { credentials: "same-origin" }).catch(function () { }); }); }); } catch (e) { }
+        try { if (navigator.serviceWorker && location.protocol === "https:") navigator.serviceWorker.ready.then(function () { ["/app", "/e2ee.js", "/shim.js", "/notes.js", "/kpi.js", "/ngan-ui.js", "/manifest.webmanifest", "/icon.svg"].forEach(function (f) { fetch(f, { credentials: "same-origin" }).catch(function () { }); }); }); } catch (e) { }
       });
     }
     try { localStorage.removeItem("tn_off:" + t); } catch (e) { }
+    if (KB && KB.srv) try { window.TNE2E.forget(); } catch (e) { }
     OFF.on = false; OFF.q = 0; OFF.down = false; banner("");
     return okeys("t:" + t + "|").then(function (ks) { return Promise.all(ks.map(odel).concat([odel("me")])); });
   }
@@ -249,42 +251,92 @@
   function passOk(a, b) { return a.length < 10 ? "Mật khẩu dữ liệu cần ít nhất 10 ký tự." : a !== b ? "Hai lần nhập chưa khớp." : ""; }
   function tid() { return window.TN_TID || tenant || ""; }
   function ready(key, rem) { KEY = key; if (rem) window.TNE2E.remember(tid(), key); migrateEvals(); offInit(); }
+  function takeHand() { // mật khẩu đăng nhập vừa nhập ở trang đăng nhập (tài khoản tên đăng nhập), chỉ trong tab này, dùng một lần rồi xóa ngay
+    var o = null; try { o = JSON.parse(sessionStorage.getItem("tn_pw1") || "null"); sessionStorage.removeItem("tn_pw1"); } catch (e) { } return o && typeof o.p === "string" && Date.now() - (o.t || 0) < 2 * 60000 && ME && ME.user && o.u === ME.user ? o : null;
+  }
+  function isPw() { return !!(ME && ME.acct === "pw" && ME.user && window.TNAUTH); }
+  function sendRv(code, p) { // tài khoản tên đăng nhập: máy chủ giữ băm của dấu kiểm mã khôi phục để cho đặt lại mật khẩu đăng nhập; không mở được dữ liệu. Tài khoản Google bỏ qua.
+    if (!isPw()) return Promise.resolve();
+    return Promise.all([window.TNAUTH.resetProof(code), p ? window.TNAUTH.authKey(ME.user, p) : null]).then(function (x) {
+      return fetch("/api/auth/pw/rv", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ rv: x[0], a: x[1] || undefined }) });
+    }).then(function (r) { if (!r.ok) return r.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.error || ("Lỗi " + r.status)); }); });
+  }
+  function checkLogin(p) { // tài khoản tên đăng nhập: hỏi máy chủ mật khẩu đăng nhập có đúng không (chỉ gửi mã dẫn xuất)
+    return window.TNAUTH.authKey(ME.user, p).then(function (a) {
+      return fetch("/api/auth/pw/check", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ a: a }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.error || "Mật khẩu đăng nhập chưa đúng."); return a; }); });
+    });
+  }
+  function codeUI(r, rem, done, p) { // hiện mã khôi phục, xác nhận đã cất, rồi lưu hộp khóa
+    var v = ui("Mã khôi phục");
+    v.p("Chép mã này ra giấy hoặc nơi an toàn. Quên mật khẩu thì dùng mã này để mở lại. Mất cả mật khẩu và mã khôi phục thì không ai lấy lại được dữ liệu, kể cả người vận hành.");
+    var code = document.createElement("div"); code.textContent = r.code; code.style.cssText = "font:600 20px/1.4 ui-monospace,Consolas,monospace;letter-spacing:1px;background:#f1f5f9;border-radius:9px;padding:12px;text-align:center;user-select:all;word-break:break-all"; v.box.appendChild(code);
+    var cp = v.btn("Chép mã", true); cp.onclick = function () { try { navigator.clipboard.writeText(r.code).then(function () { cp.textContent = "Đã chép"; }); } catch (e) { } };
+    var got = v.check("Tôi đã cất mã khôi phục ở nơi an toàn");
+    var on = v.btn("Bật mã hóa"); v.box.appendChild(v.err);
+    on.onclick = function () {
+      if (!got.checked) { v.err.textContent = "Đánh dấu ô xác nhận đã cất mã khôi phục."; return; }
+      busyBtn(on, true, "Đang bật…");
+      var saved = false;
+      (KB === r.kb ? Promise.resolve() : postKey({ kb: r.kb }).then(function () { KB = r.kb; saved = true; })).then(function () { return sendRv(r.code, p); })
+        .then(function () { ready(r.key, rem); v.done(); done(); }, function (e) {
+          busyBtn(on, false); on.textContent = "Thử lại";
+          v.err.textContent = (saved || KB === r.kb ? "Dữ liệu đã được khóa, nhưng máy chủ chưa ghi nhận mã khôi phục (" : "") + e.message + (saved || KB === r.kb ? "). Kiểm tra mạng rồi bấm Thử lại." : "");
+        });
+    };
+  }
+  function rvCheck(p) { // tài khoản tên đăng nhập: máy chủ chưa ghi nhận mã khôi phục thì hỏi lại, để Quên mật khẩu dùng được
+    if (!isPw() || !KB) return;
+    fetch("/api/auth/pw/status", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || j.recovery) return;
+      var v = ui("Hoàn tất mã khôi phục");
+      v.p("Máy chủ chưa ghi nhận mã khôi phục của bạn, nên nút Quên mật khẩu ở trang đăng nhập chưa dùng được. Nhập mã khôi phục 24 ký tự bạn đã cất" + (p ? "" : " và mật khẩu đăng nhập") + " để hoàn tất.");
+      var c = v.input("Mã khôi phục", "text", "off"); c.autocapitalize = "characters"; c.spellcheck = false;
+      var pw = p ? null : v.input("Mật khẩu đăng nhập", "password", "current-password");
+      var go = v.btn("Hoàn tất"), later = v.btn("Để sau", true); v.box.appendChild(v.err);
+      later.onclick = function () { v.done(); };
+      go.onclick = function () {
+        var pp = p || (pw && pw.value) || ""; if (!pp) { v.err.textContent = "Nhập mật khẩu đăng nhập."; return; }
+        busyBtn(go, true, "Đang kiểm…");
+        window.TNE2E.openWithCode(KB, c.value).then(function () { return sendRv(c.value, pp); })
+          .then(function () { v.done(); }, function (e) { busyBtn(go, false); v.err.textContent = /OperationError|decrypt|khôi phục/i.test(String(e && (e.message || e.name))) ? "Mã khôi phục chưa đúng." : e.message; });
+      };
+    }).catch(function () { });
+  }
+  function setupWithPass(p, done, rem) { // tài khoản tên đăng nhập: khóa dữ liệu bằng chính mật khẩu đăng nhập, không hỏi thêm mật khẩu
+    var w = ui("Đang tạo khóa dữ liệu…"); w.p("Dữ liệu của bạn được khóa bằng mật khẩu đăng nhập, ngay trên máy này.");
+    window.TNE2E.create(p).then(function (r) { w.done(); codeUI(r, rem, done, p); }, function () { w.done(); setupUI(done); });
+  }
   function setupUI(done) {
     var u = ui("Bật mã hóa dữ liệu cá nhân");
     u.p("Dữ liệu trong không gian cá nhân sẽ được mã hóa ngay trên máy này trước khi gửi lên máy chủ. Máy chủ và người quản trị chỉ giữ bản đã khóa, không đọc được.");
-    u.p("Đặt mật khẩu dữ liệu, khác mật khẩu Google, ít nhất 10 ký tự.", "color:#475569;font-size:14px");
+    u.p("Đặt mật khẩu dữ liệu, ít nhất 10 ký tự. Tài khoản Google: dùng mật khẩu khác mật khẩu Google.", "color:#475569;font-size:14px");
     var a = u.input("Mật khẩu dữ liệu", "password", "new-password"), b = u.input("Nhập lại", "password", "new-password");
     var rem = u.check("Ghi nhớ trên thiết bị này (không dùng trên máy dùng chung)");
     var go = u.btn("Tạo khóa"); u.box.appendChild(u.err);
     go.onclick = function () {
       var e = passOk(a.value, b.value); u.err.textContent = e; if (e) return;
       busyBtn(go, true, "Đang tạo khóa…");
-      window.TNE2E.create(a.value).then(function (r) {
-        var v = ui("Mã khôi phục");
-        v.p("Chép mã này ra giấy hoặc nơi an toàn. Quên mật khẩu dữ liệu thì dùng mã này để mở lại. Mất cả mật khẩu và mã khôi phục thì không ai lấy lại được dữ liệu, kể cả người vận hành.");
-        var code = document.createElement("div"); code.textContent = r.code; code.style.cssText = "font:600 20px/1.4 ui-monospace,Consolas,monospace;letter-spacing:1px;background:#f1f5f9;border-radius:9px;padding:12px;text-align:center;user-select:all;word-break:break-all"; v.box.appendChild(code);
-        var cp = v.btn("Chép mã", true); cp.onclick = function () { try { navigator.clipboard.writeText(r.code).then(function () { cp.textContent = "Đã chép"; }); } catch (e) { } };
-        var got = v.check("Tôi đã cất mã khôi phục ở nơi an toàn");
-        var on = v.btn("Bật mã hóa"); v.box.appendChild(v.err);
-        on.onclick = function () {
-          if (!got.checked) { v.err.textContent = "Đánh dấu ô xác nhận đã cất mã khôi phục."; return; }
-          busyBtn(on, true, "Đang bật…");
-          postKey({ kb: r.kb }).then(function () { KB = r.kb; ready(r.key, rem.checked); v.done(); done(); }, function (e) { busyBtn(on, false); v.err.textContent = e.message; });
-        };
+      window.TNE2E.create(a.value).then(function (r) { codeUI(r, rem.checked, done);
       }, function (e) { busyBtn(go, false); u.err.textContent = "Không tạo được khóa: " + e.message; });
     };
   }
   function unlockUI(done) {
+    var pw = isPw(), word = pw ? "Mật khẩu đăng nhập" : "Mật khẩu dữ liệu";
     var u = ui("Mở khóa dữ liệu cá nhân");
-    u.p("Nhập mật khẩu dữ liệu để mở. Dữ liệu chỉ được giải mã trên máy này.");
-    var a = u.input("Mật khẩu dữ liệu", "password", "current-password"), rem = u.check("Ghi nhớ trên thiết bị này (không dùng trên máy dùng chung)");
+    u.p(pw ? "Nhập mật khẩu đăng nhập của tài khoản " + ME.user + " để mở. Dữ liệu chỉ được giải mã trên máy này." : "Nhập mật khẩu dữ liệu để mở. Dữ liệu chỉ được giải mã trên máy này.");
+    var a = u.input(word, "password", "current-password"), rem = u.check("Ghi nhớ trên thiết bị này (không dùng trên máy dùng chung)");
     var go = u.btn("Mở khóa"); u.box.appendChild(u.err);
     a.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });
     go.onclick = function () {
       if (!a.value) return; busyBtn(go, true, "Đang mở…"); u.err.textContent = "";
-      window.TNE2E.openWithPass(KB, a.value).then(function (k) { ready(k, rem.checked); u.done(); done(); }, function () { busyBtn(go, false); u.err.textContent = "Mật khẩu dữ liệu chưa đúng."; });
+      window.TNE2E.openWithPass(KB, a.value).then(function (k) { var pv = a.value; ready(k, rem.checked); u.done(); done(); rvCheck(pw ? pv : null); }, function () {
+        if (!pw) { busyBtn(go, false); u.err.textContent = "Mật khẩu dữ liệu chưa đúng."; return; }
+        // mật khẩu đăng nhập đúng mà không mở được: dữ liệu còn khóa bằng mật khẩu cũ
+        checkLogin(a.value).then(function () { u.done(); driftUI(a.value, rem.checked, done); }, function () { busyBtn(go, false); u.err.textContent = "Mật khẩu đăng nhập chưa đúng."; });
+      });
     };
-    u.link("Quên mật khẩu? Dùng mã khôi phục").onclick = function (e) { e.preventDefault(); recoverUI(done); };
+    u.link("Quên mật khẩu? Dùng mã khôi phục").onclick = function (e) { e.preventDefault(); if (pw) { u.done(); location.href = "/login.html#quen"; } else recoverUI(done); };
     u.link("Mất cả mật khẩu và mã khôi phục").onclick = function (e) { e.preventDefault(); resetUI(done); };
     setTimeout(function () { try { a.focus(); } catch (e) { } }, 50);
   }
@@ -312,7 +364,31 @@
     go.onclick = function () {
       if (t.value.trim() !== "XOA HET") { u.err.textContent = "Gõ đúng XOA HET (chữ in hoa, không dấu)."; return; }
       busyBtn(go, true);
-      postKey({ reset: true, confirm: "XOA HET" }).then(function () { KB = null; window.TNE2E.forget(); rev = -1; cols = {}; fire(); setupUI(done); }, function (e) { busyBtn(go, false); u.err.textContent = e.message; });
+      postKey({ reset: true, confirm: "XOA HET" }).then(function () { KB = null; window.TNE2E.forget(); rev = -1; cols = {}; fire(); if (isPw()) { u.done(); newKeyPwUI(done); } else setupUI(done); }, function (e) { busyBtn(go, false); u.err.textContent = e.message; });
+    };
+  }
+  function driftUI(p, rem, done) { // tài khoản tên đăng nhập: mật khẩu đăng nhập đã đổi nhưng dữ liệu còn khóa bằng mật khẩu cũ
+    var u = ui("Mở dữ liệu bằng mật khẩu cũ");
+    u.p("Bạn đã đăng nhập bằng mật khẩu mới, nhưng dữ liệu vẫn đang khóa bằng mật khẩu trước đó. Nhập mật khẩu cũ hoặc mã khôi phục 24 ký tự một lần, phần mềm sẽ khóa lại dữ liệu bằng mật khẩu mới.");
+    var c = u.input("Mật khẩu cũ hoặc mã khôi phục", "password", "off");
+    var go = u.btn("Mở và cập nhật"); u.box.appendChild(u.err);
+    u.link("Mất cả mật khẩu cũ và mã khôi phục").onclick = function (e) { e.preventDefault(); u.done(); resetUI(done); };
+    go.onclick = function () {
+      if (!c.value) return; busyBtn(go, true); u.err.textContent = "";
+      var v = c.value;
+      window.TNE2E.rewrap(KB, v, false, p).catch(function () { return window.TNE2E.rewrap(KB, v, true, p); })
+        .then(function (nkb) { return postKey({ kb: nkb }).then(function () { KB = nkb; return window.TNE2E.openWithPass(nkb, p); }); })
+        .then(function (k) { ready(k, rem); u.done(); done(); }, function (e) { busyBtn(go, false); u.err.textContent = e && /Lỗi/.test(e.message || "") ? e.message : "Mật khẩu cũ hoặc mã khôi phục chưa đúng."; });
+    };
+  }
+  function newKeyPwUI(done) { // tài khoản tên đăng nhập, sau khi xóa sạch: khóa lại bằng mật khẩu đăng nhập hiện tại
+    var u = ui("Khóa dữ liệu mới");
+    u.p("Nhập mật khẩu đăng nhập để tạo khóa dữ liệu mới. Bạn sẽ nhận một mã khôi phục mới.");
+    var a = u.input("Mật khẩu đăng nhập", "password", "current-password");
+    var go = u.btn("Tiếp tục"); u.box.appendChild(u.err);
+    go.onclick = function () {
+      if (!a.value) return; busyBtn(go, true); u.err.textContent = "";
+      checkLogin(a.value).then(function () { var p = a.value; u.done(); setupWithPass(p, done); }, function (e) { busyBtn(go, false); u.err.textContent = e.message; });
     };
   }
   function changePassUI() {
@@ -325,18 +401,72 @@
         .then(function () { u.done(); }, function (e) { busyBtn(go, false); u.err.textContent = e && e.message && /Lỗi|hợp lệ/.test(e.message) ? e.message : "Mật khẩu hiện tại chưa đúng."; });
     };
   }
-  window.tnChangeDataPass = function () { if (KB && KEY) changePassUI(); };
-  function gate() { // chỉ không gian cá nhân: hỏi máy chủ có hộp khóa chưa, rồi bật hoặc mở khóa trước khi tải dữ liệu
+  window.tnChangeDataPass = function () { if (KB && KB.p && KEY) changePassUI(); };
+  function srvRvUI(p) { // tài khoản tên đăng nhập: chưa có mã khôi phục thì tạo mới, để nút Quên mật khẩu dùng được
+    if (!isPw()) return;
+    fetch("/api/auth/pw/status", { credentials: "same-origin", cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+      if (!j || j.recovery) return;
+      var code = window.TNE2E.recoveryCode(), v = ui("Mã khôi phục tài khoản");
+      v.p("Chép mã này ra giấy hoặc nơi an toàn. Quên mật khẩu đăng nhập thì dùng mã này ở trang đăng nhập để đặt mật khẩu mới.");
+      var c = document.createElement("div"); c.textContent = code; c.style.cssText = "font:600 20px/1.4 ui-monospace,Consolas,monospace;letter-spacing:1px;background:#f1f5f9;border-radius:9px;padding:12px;text-align:center;user-select:all;word-break:break-all"; v.box.appendChild(c);
+      var cp = v.btn("Chép mã", true); cp.onclick = function () { try { navigator.clipboard.writeText(code).then(function () { cp.textContent = "Đã chép"; }); } catch (e) { } };
+      var got = v.check("Tôi đã cất mã khôi phục ở nơi an toàn");
+      var pw = p ? null : v.input("Mật khẩu đăng nhập (để xác nhận)", "password", "current-password");
+      var go = v.btn("Lưu mã"), later = v.btn("Để sau", true); v.box.appendChild(v.err);
+      later.onclick = function () { v.done(); };
+      go.onclick = function () {
+        if (!got.checked) { v.err.textContent = "Đánh dấu ô xác nhận đã cất mã khôi phục."; return; }
+        var pp = p || (pw && pw.value) || ""; if (!pp) { v.err.textContent = "Nhập mật khẩu đăng nhập."; return; }
+        busyBtn(go, true, "Đang lưu…");
+        sendRv(code, pp).then(function () { v.done(); }, function (e) { busyBtn(go, false); v.err.textContent = e.message; });
+      };
+    }).catch(function () { });
+  }
+  function moveUI(done, hand) { // dữ liệu cũ còn khóa bằng mật khẩu: mở một lần để chuyển sang khóa do máy chủ giữ
+    var pw = isPw(), u = ui("Mở khóa lần cuối");
+    u.p("Tác nghiệp đã đổi cách lưu để Claude giúp anh/chị quản lý công việc. Nhập " + (pw ? "mật khẩu đăng nhập" : "mật khẩu dữ liệu") + " một lần để chuyển dữ liệu cũ sang cách lưu mới. Từ nay không cần mật khẩu dữ liệu nữa.");
+    u.p("Theo chính sách mới anh/chị vừa đồng ý: máy chủ Tác nghiệp giữ khóa và đọc được dữ liệu trong không gian cá nhân.", "color:#475569;font-size:14px");
+    var a = u.input(pw ? "Mật khẩu đăng nhập (hoặc mật khẩu cũ)" : "Mật khẩu dữ liệu", "password", "current-password");
+    var go = u.btn("Mở và chuyển"); u.box.appendChild(u.err);
+    a.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });
+    var useCode = false;
+    function run(sec, code) {
+      return window.TNE2E.escrow(KB, sec, code).then(function (r) {
+        return postKey({ escrow: r.raw }).then(function (j) { KB = j.kb; try { window.TNE2E.forget(); } catch (e) { } ready(r.key, OFF.on || offWanted()); u.done(); done(); banner("Đã chuyển xong. Từ nay mở Tác nghiệp không cần mật khẩu dữ liệu."); setTimeout(function () { banner(""); }, 8000); srvRvUI(pw ? (code ? null : sec) : null); });
+      });
+    }
+    go.onclick = function () {
+      if (!a.value) return; busyBtn(go, true, "Đang chuyển…"); u.err.textContent = "";
+      run(a.value, useCode).catch(function (e) {
+        busyBtn(go, false);
+        u.err.textContent = e && /Lỗi|hợp lệ|không/.test(e.message || "") && !/OperationError/.test(e.name || "") ? e.message : (useCode ? "Mã khôi phục chưa đúng." : "Mật khẩu chưa đúng.");
+      });
+    };
+    var lk = u.link("Dùng mã khôi phục 24 ký tự");
+    lk.onclick = function (e) { e.preventDefault(); useCode = !useCode; a.value = ""; a.type = useCode ? "text" : "password"; a.parentNode.firstChild && (a.parentNode.firstChild.textContent = useCode ? "Mã khôi phục" : (pw ? "Mật khẩu đăng nhập (hoặc mật khẩu cũ)" : "Mật khẩu dữ liệu")); lk.textContent = useCode ? "Dùng mật khẩu" : "Dùng mã khôi phục 24 ký tự"; };
+    u.link("Mất cả mật khẩu và mã khôi phục").onclick = function (e) { e.preventDefault(); resetUI(done); };
+    if (hand) { // vừa đăng nhập: thử luôn mật khẩu đăng nhập, hoặc mã khôi phục vừa dùng
+      busyBtn(go, true, "Đang chuyển…");
+      run(hand.rc || hand.p, !!hand.rc).catch(function () { return hand.rc ? run(hand.p, false) : Promise.reject(); }).catch(function () { busyBtn(go, false); });
+    } else setTimeout(function () { try { a.focus(); } catch (e) { } }, 50);
+  }
+  function gate() { // chỉ không gian cá nhân: lấy khóa dữ liệu của không gian (máy chủ giữ), dữ liệu cũ thì chuyển một lần
     if (window.TN_KIND !== "personal") return null;
     var kp = OFF.down ? Promise.reject(new Error("off")) : fetch(base + "/key", { credentials: "same-origin", cache: "no-store", headers: hdr() }).then(function (r) { return r.ok ? r.json() : null; });
     return kp.catch(function (e) { if (!offWanted()) throw e; OFF.down = true; return oget(okey("key")).then(function (j) { if (!j) throw e; return j; }); }).then(function (j) {
       if (!j) return null;
       if (!window.TNE2E || !window.crypto || !crypto.subtle) { banner("Trình duyệt này không hỗ trợ mã hóa. Hãy dùng Chrome, Edge, Firefox hoặc Safari bản mới."); return new Promise(function () { }); }
       KB = j.kb;
+      var hand = takeHand(), keep = OFF.on || offWanted();
       return new Promise(function (done) {
-        if (!KB) return setupUI(done);
-        window.TNE2E.recall(tid()).then(function (k) { return k ? window.TNE2E.verify(k, KB).catch(function () { return null; }) : null; })
+        if (j.sk) return window.TNE2E.importRaw(j.sk).then(function (k) { ready(k, keep); done(); srvRvUI(hand ? hand.p : null); }, function () { banner("Không mở được khóa dữ liệu. Tải lại trang."); });
+        if (KB && KB.srv) // mất mạng: dùng khóa đã giữ trên máy khi bật dùng khi mất mạng
+          return window.TNE2E.recall(tid()).then(function (k) { return k ? window.TNE2E.verify(k, KB).catch(function () { return null; }) : null; })
+            .then(function (k) { if (k) { ready(k, false); done(); } else banner("Cần có mạng để mở dữ liệu lần đầu trên thiết bị này."); });
+        if (!KB) { banner("Không lấy được khóa dữ liệu. Tải lại trang."); return; }
+        if (OFF.down) return window.TNE2E.recall(tid()).then(function (k) { return k ? window.TNE2E.verify(k, KB).catch(function () { return null; }) : null; })
           .then(function (k) { if (k) { ready(k, false); done(); } else unlockUI(done); });
+        moveUI(done, hand);
       });
     });
   }
@@ -386,6 +516,7 @@
     window.TN_ROLE = (t && t.role) || "";
     window.TN_PERMS = (t && t.perms) || [];
     window.TN_KIND = (t && t.kind) || "";
+    window.TN_ENC = (t && t.enc) || ""; // "server": không gian không mã hóa ở máy (tài khoản thử)
     window.TN_NAME = t ? (t.kind === "personal" ? ((t.profile && t.profile.name) || "Không gian cá nhân") : t.name) : "";
     window.TN_MODULES = (t && t.modules) || null; // null: không giới hạn phần
     window.TN_PROFILE = (t && t.profile) || null;
@@ -450,33 +581,46 @@
       });
     });
   };
-  function pill() {
+  function pill() { // nút Tài khoản gọn ở góc trên, bấm mới mở danh sách (dễ bấm trên điện thoại, không che nội dung)
     meP.then(function (me) {
       if (!me || !me.tenants) return;
       var t = me.tenants.filter(function (x) { return x.tenant === tenant; })[0] || (me.tenants.length === 1 ? me.tenants[0] : null);
-      var d = document.createElement("div");
-      d.style.cssText = "position:fixed;top:6px;right:8px;z-index:60;background:rgba(255,255,255,.92);border:1px solid #cfd8e3;border-radius:14px;padding:2px 10px;font-size:12px;color:#33475b;display:flex;gap:8px;align-items:center";
-      var n = document.createElement("span"); n.textContent = (t ? t.name : "Chưa chọn tổ chức") + (t ? " · " + t.role : ""); d.appendChild(n);
       var personal = t && t.kind === "personal";
-      var n2 = personal ? "Không gian cá nhân" : (t ? t.name : ""); if (personal) n.textContent = n2;
-      (me.links || []).forEach(function (x) { var p = document.createElement("a"); p.href = x.href; p.textContent = x.label; p.style.color = "#5b3fb5"; d.appendChild(p); }); // máy chủ chỉ gửi cho đúng người
-      if (t && (personal || t.role === "owner" || t.role === "admin")) { var a = document.createElement("a"); a.href = "/caidat"; a.textContent = "Cài đặt"; a.style.color = "#0b57d0"; d.appendChild(a); }
-      var o = document.createElement("a"); o.href = "#"; o.textContent = "Thoát"; o.style.color = "#0b57d0";
-      o.onclick = function (e) { e.preventDefault(); (window.TNE2E ? window.TNE2E.forget() : Promise.resolve()).then(offWipe).then(function () { return fetch(base + "/auth/logout", { method: "POST", credentials: "same-origin" }); }).then(function(){location.href="/"}); };
+      var wrap = document.createElement("div"); wrap.style.cssText = "position:absolute;top:max(6px,env(safe-area-inset-top));right:8px;z-index:35;font:14px/1.4 system-ui,sans-serif";
+      var tg = document.createElement("button"); tg.type = "button"; tg.setAttribute("aria-haspopup", "true"); tg.setAttribute("aria-expanded", "false");
+      var dk = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches; // theo màu nền của máy
+      var C = dk ? { bg: "#2a2520", fg: "#f1ebe0", ln: "#4a4036", mu: "#b3a897", hv: "#3a3129", it: "#ef8f89" } : { bg: "#fff", fg: "#1d1b19", ln: "#e6ddd2", mu: "#7a7068", hv: "#fbf3ea", it: "#8f1d1d" };
+      tg.style.cssText = "min-height:44px;padding:4px 14px;border-radius:22px;border:1px solid " + C.ln + ";background:" + C.bg + ";color:" + C.fg + ";font-size:13px;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.15)";
+      tg.textContent = "Tài khoản ▾"; wrap.appendChild(tg);
+      var d = document.createElement("div"); d.setAttribute("role", "menu");
+      // Đóng sẵn. Không đặt display trong cssText: display viết thẳng trên thẻ thắng thuộc tính hidden, làm menu luôn mở và che trang.
+      d.style.cssText = "position:absolute;right:0;top:48px;min-width:230px;max-width:calc(100vw - 16px);max-height:calc(100vh - 80px);overflow:auto;background:" + C.bg + ";color:" + C.fg + ";border:1px solid " + C.ln + ";border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:6px;flex-direction:column";
+      function setOpen(v) { d.hidden = !v; d.style.display = v ? "flex" : "none"; tg.setAttribute("aria-expanded", String(!!v)); }
+      setOpen(false); wrap.appendChild(d);
+      tg.onclick = function (e) { e.stopPropagation(); setOpen(d.hidden); };
+      document.addEventListener("click", function (e) { if (!d.hidden && !wrap.contains(e.target)) setOpen(false); }, true);
+      document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !d.hidden) { setOpen(false); tg.focus(); } });
+      window.addEventListener("scroll", function () { if (!d.hidden) setOpen(false); }, { passive: true });
+      var hd = document.createElement("div"); hd.style.cssText = "padding:8px 10px;color:" + C.mu + ";font-size:12.5px;border-bottom:1px solid " + C.ln + ";margin-bottom:4px;overflow-wrap:anywhere";
+      hd.textContent = (personal ? "Không gian cá nhân" : (t ? t.name : "Chưa chọn nơi làm việc")) + (me.user ? " · " + me.user : me.email ? " · " + me.email : ""); d.appendChild(hd);
+      function item(txt, fn, href, color) { var a = document.createElement("a"); a.setAttribute("role", "menuitem"); a.href = href || "#"; a.textContent = txt; a.style.cssText = "display:block;padding:10px;border-radius:8px;text-decoration:none;min-height:24px;color:" + (color || C.it);
+        a.onmouseenter = function () { a.style.background = C.hv; }; a.onmouseleave = function () { a.style.background = ""; };
+        if (fn) a.onclick = function (e) { e.preventDefault(); setOpen(false); fn(); }; return a; }
+      var o = item("Thoát", function () { (window.TNE2E ? window.TNE2E.forget() : Promise.resolve()).then(offWipe).then(function () { return fetch(base + "/auth/logout", { method: "POST", credentials: "same-origin" }); }).then(function () { location.href = "/"; }); });
+      (me.links || []).forEach(function (x) { d.appendChild(item(x.label, null, x.href, dk ? "#b9a6f5" : "#5b3fb5")); }); // máy chủ chỉ gửi cho đúng người
+      if (me.tenants.length > 1) d.appendChild(item("Đổi nơi làm việc", null, "/login.html"));
+      if (t && (personal || t.role === "owner" || t.role === "admin")) d.appendChild(item(me.acct === "pw" ? "Cài đặt và bảo mật" : "Cài đặt", null, "/caidat"));
       if (personal) keyP.then(function () { if (!KB || !KEY || !window.indexedDB) return;
-        var f = document.createElement("a"); f.href = "#"; f.style.color = "#0b57d0";
+        var f = item("", function () {
+          if (!OFF.on) { if (!confirm("Dùng khi mất mạng trên máy này?\n\nMáy này sẽ giữ một bản sao ĐÃ KHÓA của dữ liệu cá nhân, mở bằng mật khẩu của bạn. Thay đổi lúc mất mạng sẽ tự gửi khi có mạng lại.\n\nChỉ bật trên máy riêng của bạn. Thoát tài khoản sẽ xóa bản sao này.")) return; offEnable(true).then(lab); return; }
+          if (!confirm(OFF.q ? "Còn " + OFF.q + " thay đổi làm lúc mất mạng chưa gửi được. Tắt bây giờ sẽ bỏ các thay đổi đó. Vẫn tắt?" : "Tắt dùng khi mất mạng và xóa bản lưu trên máy này?")) return; offEnable(false).then(lab); });
         function lab() { f.textContent = OFF.on ? "Dùng khi mất mạng: đang bật" : "Dùng khi mất mạng"; f.title = OFF.on ? "Bấm để tắt và xóa bản lưu trên máy này" : "Giữ một bản đã khóa trên máy này để mở được khi mất mạng"; }
-        lab();
-        f.onclick = function (e) { e.preventDefault();
-          if (!OFF.on) { if (!confirm("Dùng khi mất mạng trên máy này?\n\nMáy này sẽ giữ một bản sao ĐÃ KHÓA của dữ liệu cá nhân, mở bằng mật khẩu dữ liệu. Thay đổi lúc mất mạng sẽ tự gửi khi có mạng lại.\n\nChỉ bật trên máy riêng của anh/chị. Thoát tài khoản sẽ xóa bản sao này.")) return; offEnable(true).then(lab); return; }
-          if (!confirm(OFF.q ? "Còn " + OFF.q + " thay đổi làm lúc mất mạng chưa gửi được. Tắt bây giờ sẽ bỏ các thay đổi đó. Vẫn tắt?" : "Tắt dùng khi mất mạng và xóa bản lưu trên máy này?")) return; offEnable(false).then(lab); };
-        d.insertBefore(f, o); });
-      if (personal) keyP.then(function () { if (!KB) return; var k = document.createElement("a"); k.href = "#"; k.textContent = "Mật khẩu dữ liệu"; k.style.color = "#0b57d0"; k.title = "Dữ liệu cá nhân được mã hóa trên máy này. Bấm để đổi mật khẩu dữ liệu."; k.onclick = function (e) { e.preventDefault(); changePassUI(); }; d.insertBefore(k, o); });
+        lab(); d.insertBefore(f, o); });
+      if (personal && me.acct !== "pw") keyP.then(function () { if (!KB) return; var k = item("Đổi mật khẩu dữ liệu", function () { changePassUI(); }); k.title = "Dữ liệu cá nhân được mã hóa trên máy này. Bấm để đổi mật khẩu dữ liệu."; d.insertBefore(k, o); });
       d.appendChild(o);
-      var w = document.createElement("a"); w.href = "#"; w.textContent = "Rút lại đồng ý"; w.style.color = "#6b7a8a";
-      w.onclick = function (e) { e.preventDefault(); if (!confirm("Rút lại đồng ý xử lý dữ liệu? Anh/chị sẽ không dùng được phần mềm cho đến khi xác nhận lại.")) return;
-        fetch(base + "/consent", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ withdraw: true }) }).then(function () { location.href = "/login.html"; }); };
-      d.appendChild(w); document.body.appendChild(d);
+      d.appendChild(item("Rút lại đồng ý xử lý dữ liệu", function () { if (!confirm("Rút lại đồng ý xử lý dữ liệu? Bạn sẽ không dùng được phần mềm cho đến khi xác nhận lại.")) return;
+        fetch(base + "/consent", { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify({ withdraw: true }) }).then(function () { location.href = "/login.html"; }); }, null, C.mu));
+      document.body.appendChild(wrap);
     });
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", pill); else pill();

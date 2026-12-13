@@ -1,5 +1,6 @@
-/* tacnghiep.dev: mã hóa đầu cuối cho không gian cá nhân.
-   Mọi thao tác mã hóa chạy trên máy người dùng bằng Web Crypto của trình duyệt. Máy chủ chỉ nhận bản đã khóa.
+/* tacnghiep.dev: mã hóa từng bản ghi của không gian cá nhân.
+   Từ 2026-12-16: khóa dữ liệu của mỗi không gian do máy chủ giữ (để Claude và các thiết bị của chủ tài khoản dùng được), máy chủ đọc được dữ liệu.
+   Phần dưới đây là cách cũ (khóa bọc bằng mật khẩu), chỉ còn dùng để mở dữ liệu cũ một lần rồi chuyển sang cách mới.
    - Khóa dữ liệu: AES-256-GCM, sinh ngẫu nhiên trên máy người dùng.
    - Khóa dữ liệu được bọc (AES-256-GCM) bằng khóa dẫn xuất từ mật khẩu dữ liệu (PBKDF2-SHA-256, 600.000 vòng, muối ngẫu nhiên)
      và bằng mã khôi phục 120 bit (PBKDF2-SHA-256, 200.000 vòng). Máy chủ chỉ giữ hai bản bọc này.
@@ -63,6 +64,15 @@
       });
     });
   }
+  // chuyển sang khóa do máy chủ giữ: mở khóa dữ liệu một lần (dạng xuất được) để gửi lên máy chủ; trả về khóa dùng ngay (không xuất được) và bản gửi đi
+  function escrow(kb, secret, useCode) {
+    return unwrap(useCode ? kb.r : kb.p, useCode ? normCode(secret) : secret, true).then(function (dek) {
+      return verify(dek, kb).then(function () { return S.exportKey("raw", dek); }).then(function (raw) {
+        return importRaw(b64(raw)).then(function (k) { return { key: k, raw: b64(raw) }; });
+      });
+    });
+  }
+  function importRaw(s) { return S.importKey("raw", ub64(s), { name: "AES-GCM" }, false, ["encrypt", "decrypt"]); }
   function openWithPass(kb, pass) { return unwrap(kb.p, pass, false).then(function (k) { return verify(k, kb); }); }
   function openWithCode(kb, code) { return unwrap(kb.r, normCode(code), false).then(function (k) { return verify(k, kb); }); }
   // đổi mật khẩu dữ liệu: mở bằng mật khẩu cũ hoặc mã khôi phục, bọc lại bằng mật khẩu mới; khóa dữ liệu và mã khôi phục giữ nguyên
@@ -84,7 +94,7 @@
   function remember(tid, key) { return idbDo("readwrite", function (s) { return s.put(key, tid); }).catch(function () { }); }
   function recall(tid) { return idbDo("readonly", function (s) { return s.get(tid); }).catch(function () { return null; }); }
   function forget() { return idbDo("readwrite", function (s) { return s.clear(); }).catch(function () { }); }
-  window.TNE2E = { create: create, openWithPass: openWithPass, openWithCode: openWithCode, rewrap: rewrap, enc: enc, dec: dec, encBytes: encBytes, decBytes: decBytes, b64: b64, ub64: ub64, verify: verify,
+  window.TNE2E = { create: create, escrow: escrow, importRaw: importRaw, recoveryCode: recoveryCode, openWithPass: openWithPass, openWithCode: openWithCode, rewrap: rewrap, enc: enc, dec: dec, encBytes: encBytes, decBytes: decBytes, b64: b64, ub64: ub64, verify: verify,
     isEnc: function (d) { return !!d && d.__e === 1 && typeof d.iv === "string" && typeof d.c === "string"; },
     remember: remember, recall: recall, forget: forget, normCode: normCode, ITER: ITER };
 })();

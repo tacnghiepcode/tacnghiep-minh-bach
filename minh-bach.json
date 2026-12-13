@@ -1,48 +1,54 @@
 {
  "name": "tacnghiep.dev",
  "note": "Mã băm SHA-256 của mã chạy trên máy người dùng. Đối chiếu: https://tacnghiep.dev/ma-nguon/<tên tệp>",
- "root": "fa3643f0f7d3f3bf2bfd99285a83af7eeee403470c18095ae8d11648741cf62b",
+ "root": "2f066e4065ffdb89af145fcc23d04fc75e793f02662bd58daf95fe6c41ae162d",
  "files": [
   {
    "path": "app-shell.htm",
-   "sha256": "06b21e025a8730bb428e5000638de2410c1585b64e454757290063857283a4b4",
-   "bytes": 165660,
+   "sha256": "e4b300bb491b6537f80790de833212c3249b189989883ca18c1c1e0a01cd8c5c",
+   "bytes": 183533,
    "kind": "own"
   },
   {
    "path": "caidat.htm",
-   "sha256": "15d177d93c748eb3d735430fbfd6add9087c8aabd3008dc98e88ea30d7a96cf1",
-   "bytes": 11772,
+   "sha256": "b8f523ae0ae172e3d06bfe5fa07bb7a0945777e741a3880eb0cef1f6831a975f",
+   "bytes": 22183,
    "kind": "own"
   },
   {
    "path": "login.html",
-   "sha256": "dbfcdd09e7e078f744ae0d42f24aa0c5d0e1af130ed47164d1ba8461eba35656",
-   "bytes": 8898,
+   "sha256": "f164e09a9c8d366d31d4885f19f7ef0d823cb2cb42baf3f2af10912fb29299bd",
+   "bytes": 18343,
    "kind": "own"
   },
   {
    "path": "shim.js",
-   "sha256": "137ff150890e0f050fd8fc1ee33a1b7d6147dbe6135e47a89c6a013a213d47f2",
-   "bytes": 45835,
+   "sha256": "2995c2ceadcf74065644266ec88b6047fed456c36c2c5b374efbfb5dbe2cc3eb",
+   "bytes": 61403,
    "kind": "own"
   },
   {
    "path": "e2ee.js",
-   "sha256": "f9e412881c29ec4c829514bb3788d20413be53e05975a02188136c8a3b17b280",
-   "bytes": 6800,
+   "sha256": "0dc3a34767074ce419e513a75bf5f9e9c1597f34b4e82247934c680a7dccb55a",
+   "bytes": 7781,
    "kind": "own"
   },
   {
    "path": "notes.js",
-   "sha256": "e18ed95fd62325e2b017374031b56987d01787b54a8fa208e2fca125b5d2af77",
-   "bytes": 134288,
+   "sha256": "9a3bee6660509a6eacaaf5524ab8202bff31e915d6a19371d690032b8ab6a436",
+   "bytes": 135223,
    "kind": "own"
   },
   {
    "path": "kpi.js",
    "sha256": "445a7f870b6377c6b86a5227e798e15901946e9bb9027fcbfc828caeae0ea7ae",
    "bytes": 9615,
+   "kind": "own"
+  },
+  {
+   "path": "ngan-ui.js",
+   "sha256": "dc90a41a03005f245aaf1870cbf4b85d41cf6f76154e847626ff88244abdcf96",
+   "bytes": 39511,
    "kind": "own"
   },
   {
@@ -65,8 +71,8 @@
   },
   {
    "path": "sw.js",
-   "sha256": "12dcfd2c4278fd75895bd80a262a7e71364f5e3aea339437b3702bf0eec8dc97",
-   "bytes": 1648,
+   "sha256": "f0322fc819021e19fb3911a91fcbcbcdfed87c5a70ed498b17d83033c9b5b40e",
+   "bytes": 1675,
    "kind": "own"
   },
   {
@@ -77,14 +83,26 @@
   },
   {
    "path": "manifest.webmanifest",
-   "sha256": "730ca6e5ff21c7166f317d10e630501ee8b52c31459684d008ee7d6c76b095b6",
-   "bytes": 332,
+   "sha256": "0c1f8cb2e407073a98d4c98762c83a049d5dacf5827097d36d047e9dfdb943aa",
+   "bytes": 578,
    "kind": "own"
   },
   {
    "path": "site.css",
-   "sha256": "7e43674bd703ab246d05217c3a9491e968bcb640d677398b32eeb40dc7f5a5f1",
-   "bytes": 8800,
+   "sha256": "a8857981e360c6f770b2791d2cc61c884359e9be844d899cb6b7ab39274efbb8",
+   "bytes": 8890,
+   "kind": "own"
+  },
+  {
+   "path": "auth.js",
+   "sha256": "150ff52e41590b37e676de29df79edf4bd3522aade5122c22a9464e6f29a94e5",
+   "bytes": 2599,
+   "kind": "own"
+  },
+  {
+   "path": "icon.svg",
+   "sha256": "7f48c548a9161537dd45e342be9d2cdb8754179d096dd8eb01be95936c10027b",
+   "bytes": 341,
    "kind": "own"
   },
   {

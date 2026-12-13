@@ -1,6 +1,6 @@
 /* Tác nghiệp: Ghi chú
-   Mỗi ghi chú lưu riêng trên máy chủ. Không gian đã bật mã hóa thì tiêu đề, nội dung, ảnh, tệp và bản ghi âm
-   đều được khóa trên máy này trước khi gửi đi; tìm kiếm chạy trên máy sau khi mở khóa. */
+   Mỗi ghi chú lưu riêng trên máy chủ. Không gian cá nhân thì tiêu đề, nội dung, ảnh, tệp và bản ghi âm
+   được mã hóa bằng khóa của không gian (máy chủ giữ); tìm kiếm chạy trên máy sau khi mở khóa. */
 (function () {
   "use strict";
   var S = window.TNSEC;
@@ -345,7 +345,7 @@
       ".nt-q{margin-top:14px;font-size:12px;color:var(--mute);padding:0 6px}.nt-q i{display:block;height:6px;border-radius:9px;background:var(--line);margin-top:4px;overflow:hidden}.nt-q i b{display:block;height:100%;background:var(--gold)}",
       ".nt-list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0}",
       ".nt-lh{padding:10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.nt-lh h3{margin:0;font-size:16px;display:flex;align-items:center;gap:6px}.nt-lh h3 small{font-weight:400;color:var(--mute);font-size:12px}",
-      ".nt-lh .row{display:flex;gap:6px}.nt-lh input[type=search]{flex:1;min-width:0;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}.nt-lh select{border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:4px}",
+      ".nt-lh .row{display:flex;gap:6px}.nt-lh input[type=search]{flex:1 1 120px;min-width:90px;padding:7px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg)}.nt-lh select{flex:0 1 auto;width:auto;min-width:0;border:1px solid var(--line);border-radius:7px;background:var(--bg);padding:4px}",
       ".nt-items{overflow:auto;flex:1}.nt-card{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 12px;color:var(--ink)}",
       ".nt-card:hover{background:var(--bg)}.nt-card.on{background:var(--gold-bg)}.nt-card b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}",
       ".nt-card p{margin:3px 0;color:var(--mute);font-size:12.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.nt-card .mt{font-size:11.5px;color:var(--mute);display:flex;gap:8px;flex-wrap:wrap}",
@@ -381,7 +381,8 @@
       ".nt-rec{display:flex;align-items:center;gap:10px;font-variant-numeric:tabular-nums}.nt-rec i{width:12px;height:12px;border-radius:50%;background:var(--bad);animation:ntp 1s infinite}@keyframes ntp{50%{opacity:.3}}",
       "@media(max-width:1100px){.nt{grid-template-columns:190px 1fr}.nt .nt-ed{display:none}.nt.ed .nt-list{display:none}.nt.ed .nt-ed{display:flex}.nt-back{display:inline-block}}",
       "@media(max-width:760px){.nt{grid-template-columns:1fr;min-height:calc(100vh - 140px);border-radius:0;border-left:0;border-right:0}.nt .nt-side{display:none}.nt.sd .nt-side{display:block}.nt.sd .nt-list{display:none}.nt-side .x{display:inline-block}.nt-title{font-size:19px;padding:10px 12px 2px}.nt-body{padding:10px 12px 80px}.nt-tags{padding:0 12px 6px}.nt-hist{grid-template-columns:1fr}}",
-      ".nt-side .x,.nt-lh .mb{display:none}@media(max-width:760px){.nt-lh .mb{display:inline-block}}",
+      ".nt-side .x,.nt-lh .mb{display:none}@media(max-width:760px){.nt-lh .mb{display:inline-block}.nt-lh .nwm{margin-left:auto;padding:6px 12px;font-size:14px}}",
+      ".nt-tb .more{display:none}@media(max-width:760px){.nt-tb:not(.all) .x2{display:none}.nt-tb .more{display:inline-block;font-weight:600;color:var(--red)}}",
       "@media print{body.nt-print>*{display:none!important}body.nt-print .nt-printbox{display:block!important}.nt-printbox{font:15px/1.6 serif;color:#000}.nt-printbox ul.ck li[data-c='1']{text-decoration:line-through}}",
       ".nt-printbox{display:none}"
     ].join("\n");
@@ -476,7 +477,7 @@
     var q = el("div", "nt-q"); var pct = st.quota ? Math.min(100, st.used / st.quota * 100) : 0;
     q.appendChild(D.createTextNode("Đã dùng " + size(st.used) + " / " + size(st.quota || 0)));
     var bar = el("i"), bb = el("b"); bb.style.width = pct.toFixed(1) + "%"; bar.appendChild(bb); q.appendChild(bar);
-    q.appendChild(el("div", null, st.enc ? "Ghi chú được khóa trên máy này trước khi gửi đi." + (driveOn() ? " Ảnh, tệp mới nằm trên Google Drive của bạn, không tính vào đây." : "") : (window.TN_KIND === "personal" ? "" : "Mọi thành viên của không gian này cùng xem các ghi chú ở đây.")));
+    q.appendChild(el("div", null, st.enc ? (driveOn() ? "Ảnh, tệp mới nằm trên Google Drive của bạn, không tính vào đây." : "") : (window.TN_KIND === "personal" ? "" : "Mọi thành viên của không gian này cùng xem các ghi chú ở đây.")));
     s.appendChild(q);
   }
   function listTitle() {
@@ -491,6 +492,7 @@
     var h = root.querySelector(".nt-lh h3"); h.textContent = "";
     h.appendChild(btn("ib mb", "Mục", function () { root.classList.add("sd"); }, "Mở danh mục"));
     h.appendChild(D.createTextNode(listTitle())); h.appendChild(el("small", null, items.length + " ghi chú"));
+    if (canWrite()) h.appendChild(btn("btn mb nwm", "+ Mới", function () { newNote(); }, "Ghi chú mới"));
     L.textContent = "";
     if (ui.filter.k === "trash" && items.length) {
       var w = el("div", "nt-warn", "Ghi chú trong thùng rác tự xóa hẳn sau 30 ngày.");
@@ -706,6 +708,10 @@
     b("Ghi âm", "Ghi âm giọng nói", recordUI);
     sep();
     b("Xóa định dạng", "Bỏ định dạng đoạn đang chọn", function () { exec("removeFormat"); });
+    var KEEP = { "B": 1, "I": 1, "• Ý": 1, "☐ Việc": 1, "Ảnh": 1, "Chụp tài liệu": 1, "Ghi âm": 1 };
+    Array.prototype.forEach.call(tb.children, function (x) { if (!KEEP[x.textContent]) x.classList.add("x2"); });
+    var mo = btn("more", "Thêm…", function () { var on = tb.classList.toggle("all"); mo.textContent = on ? "Bớt" : "Thêm…"; }, "Hiện thêm công cụ định dạng");
+    mo.onmousedown = function (e) { e.preventDefault(); }; tb.appendChild(mo);
   }
   function esc(s) { var d = el("div"); d.textContent = s; return d.innerHTML; }
   function checklist() {
@@ -1310,7 +1316,7 @@
         ["Tìm kiếm", "Gõ từ khóa, không cần dấu. \"cụm từ\" để tìm nguyên cụm, -từ để loại trừ, the:họp theo thẻ, so:tên sổ theo sổ, co:viec, co:tep, co:anh, co:nhac."],
         ["Ảnh, tệp, ghi âm", "Dán hoặc kéo thả ảnh vào ghi chú. Chụp tài liệu làm rõ chữ trên giấy. Mỗi tệp tối đa 1,2 MB; tài khoản cá nhân đã bật mã hóa tới 10 MB, bật lưu vào Google Drive thì tới 50 MB mỗi tệp."],
         ["Phím tắt", "Ctrl+S lưu ngay, Ctrl+B đậm, Ctrl+I nghiêng, Tab trong bảng để sang ô kế tiếp. Ghi chú tự lưu sau khi ngừng gõ."],
-        ["Bảo mật", st.enc ? "Không gian của bạn đã bật mã hóa: tiêu đề, nội dung, ảnh, tệp và ghi âm được khóa trên máy này trước khi gửi đi. Người vận hành không đọc được." : "Ghi chú ở không gian này mọi thành viên cùng xem. Không lưu nội dung mật lên phần mềm."]
+        ["Bảo mật", st.enc ? "Ghi chú được mã hóa khi lưu, khóa của không gian cá nhân do máy chủ Tác nghiệp giữ. Chỉ chủ tài khoản và Claude (khi anh/chị đã nối) đọc được qua phần mềm. Không lưu nội dung mật lên phần mềm." : "Ghi chú ở không gian này mọi thành viên cùng xem. Không lưu nội dung mật lên phần mềm."]
       ].forEach(function (x) { var p = el("p"); p.appendChild(el("b", null, x[0] + ": ")); p.appendChild(D.createTextNode(x[1])); mb.appendChild(p); });
     });
   }
@@ -1386,5 +1392,5 @@
     if (root && root.isConnected && !ui.dirty && !ui.saving) load(false).then(function (c) { if (c) paint(); }, function () { });
   });
 
-  window.tnNotes = { alive: function () { return !!(root && root.isConnected); }, mount: mount, _t: { openNote: openNote, runImport: runImport, askClaude: askClaude, ocrNote: ocrNote, findText: findText, ocrSimd: ocrSimd, OCR: OCR, clipCode: clipCode, pendingClip: pendingClip, upFile: upFile, getBytes: getBytes, driveGone: driveGone, GD: GD, clean: clean, toMd: toMd, mdToHtml: mdToHtml, md5: md5, parseQ: parseQ, enmlToHtml: enmlToHtml, stats: stats, st: st } };
+  window.tnNotes = { alive: function () { return !!(root && root.isConnected); }, mount: mount, query: function (q) { ui.q = String(q || "").trim(); ui.filter = { k: "all" }; }, _t: { openNote: openNote, runImport: runImport, askClaude: askClaude, ocrNote: ocrNote, findText: findText, ocrSimd: ocrSimd, OCR: OCR, clipCode: clipCode, pendingClip: pendingClip, upFile: upFile, getBytes: getBytes, driveGone: driveGone, GD: GD, clean: clean, toMd: toMd, mdToHtml: mdToHtml, md5: md5, parseQ: parseQ, enmlToHtml: enmlToHtml, stats: stats, st: st } };
 })();

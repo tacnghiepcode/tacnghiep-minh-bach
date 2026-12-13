@@ -1,21 +1,47 @@
 <!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Cài đặt · tacnghiep.dev</title>
-<style>
-*{box-sizing:border-box}body{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;background:#f3f6fb;margin:0;color:#1b2733}
-header{background:#0b57d0;color:#fff;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}header a{color:#fff}header b{font-size:16px}#who{margin-left:auto;opacity:.9}
+<title>Cài đặt · Tác nghiệp</title><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#8f1d1d"><script src="/e2ee.js"></script><script src="/auth.js" integrity="sha384-D8iiNBLPNSaNYIAo9UIKeflIbYwQe1VLDWf5dp2B+IiQIbgke5U8Zfz2fKj/unlY"></script>
+<style>[hidden]{display:none!important}
+*{box-sizing:border-box}body{font:14px system-ui,-apple-system,"Segoe UI",sans-serif;background:#fbfaf8;margin:0;color:#1d1b19}
+header{background:#8f1d1d;color:#fff;padding:10px 16px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}header a{color:#fff}header b{font-size:16px}#who{margin-left:auto;opacity:.9}
 main{max-width:900px;margin:14px auto;padding:0 12px}.card{background:#fff;border-radius:12px;box-shadow:0 1px 8px #0001;padding:14px 16px;margin-bottom:12px}
 h2{margin:0 0 8px;font-size:16px}select{padding:8px;border:1px solid #b9c5d3;border-radius:8px;font:inherit;min-height:40px;background:#fff}input{padding:8px;border:1px solid #b9c5d3;border-radius:8px;font:inherit}
-button{padding:8px 12px;border:0;border-radius:8px;background:#0b57d0;color:#fff;cursor:pointer;font:inherit}button.g{background:#e8eef7;color:#0b57d0}button.rl{background:#fbe9e7;color:#b3261e}button.sm{padding:5px 9px;font-size:13px}
+button{padding:8px 12px;border:0;border-radius:8px;background:#8f1d1d;color:#fff;cursor:pointer;font:inherit}button.g{background:#f6ece2;color:#8f1d1d}button.rl{background:#fbe9e7;color:#b3261e}button.sm{padding:5px 9px;font-size:13px}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.grow{flex:1;min-width:170px}.note{color:#51606f;font-size:13px;line-height:1.45}
 .msg{min-height:1.2em;margin:6px 0}.msg.err{color:#b3261e}.msg.ok{color:#146c2e}table{width:100%;border-collapse:collapse}td,th{padding:6px;border-bottom:1px solid #e3e9f0;text-align:left}
+.codes{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;font:600 16px ui-monospace,Consolas,monospace;background:#fbf3ea;border-radius:10px;padding:10px;margin:8px 0}.st{font-weight:600}
 code{background:#eef2f7;padding:2px 5px;border-radius:5px;word-break:break-all}.hide{display:none!important}
 button{min-height:40px}input{min-height:40px}
-@media(max-width:600px){body{font-size:15px}input{font-size:16px}header{padding:10px 12px}#who{margin-left:0;width:100%;font-size:13px}main{padding:0 10px calc(16px + env(safe-area-inset-bottom))}.card{padding:12px}table,thead,tbody,tr,td,th{display:block}tr:first-child th{display:none}tr{border-bottom:1px solid #e3e9f0;padding:6px 0}td{border:0;padding:3px 0}.row>*{flex:1 1 100%}}
+@media(max-width:600px){body{font-size:15px}input{font-size:16px}header{padding:10px 12px}#who{margin-left:0;width:100%;font-size:13px}main{padding:0 10px calc(16px + env(safe-area-inset-bottom))}.card{padding:12px}table,thead,tbody,tr,td,th{display:block}tr:first-child th{display:none}tr{border-bottom:1px solid #e3e9f0;padding:6px 0}td{border:0;padding:3px 0}.row>*{flex:1 1 100%}.row>input[type=checkbox]{flex:0 0 22px}.row>input[type=checkbox]+.grow{flex:1 1 0}}
+input[type=checkbox]{min-height:0;width:22px;height:22px;padding:0;margin:2px 0 0;accent-color:#8f1d1d}label.row{align-items:flex-start;gap:10px}
 </style></head>
 <body><header><b id="title">Cài đặt</b><a href="/app">Về màn hình làm việc</a><span id="who"></span><a href="#" id="out">Thoát</a></header>
 <main>
 <div class="msg" id="msg" role="status"></div>
+<section class="card hide" id="bao-mat">
+ <h2>Đăng nhập và bảo mật</h2>
+ <p class="note">Tài khoản này đăng nhập bằng tên <b id="un"></b> và mật khẩu. Mật khẩu không gửi lên máy chủ và cũng là mật khẩu mở dữ liệu của bạn.</p>
+ <h2 style="margin-top:14px;font-size:15px">Đổi mật khẩu</h2>
+ <div class="row"><input class="grow" type="password" id="po" autocomplete="current-password" placeholder="Mật khẩu hiện tại"></div>
+ <div class="row"><input class="grow" type="password" id="pn" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 10 ký tự)"><input class="grow" type="password" id="pn2" autocomplete="new-password" placeholder="Nhập lại mật khẩu mới"></div>
+ <div class="row"><button id="pgo">Đổi mật khẩu</button></div>
+ <h2 style="margin-top:14px;font-size:15px">Xác minh hai bước</h2>
+ <p class="note">Khi bật, mỗi lần đăng nhập bạn nhập thêm mã 6 số từ một ứng dụng tạo mã trên điện thoại, ví dụ Google Authenticator, Microsoft Authenticator hoặc 2FAS. Người khác biết mật khẩu cũng không vào được.</p>
+ <p class="st" id="tfs">Đang kiểm tra…</p>
+ <div id="tfon" class="hide"><div class="row"><button id="ton">Bật xác minh hai bước</button></div></div>
+ <div id="tfset" class="hide">
+  <p class="note">1. Trong ứng dụng tạo mã, chọn thêm tài khoản rồi chọn Nhập khóa (không quét mã QR), hoặc trên điện thoại bấm nút dưới. Tên tài khoản: <b>Tác nghiệp</b>. Khóa:</p>
+  <p><code id="tsec" style="font-size:17px;letter-spacing:1px"></code> <button class="g sm" id="tcp" type="button">Chép khóa</button> <a id="tapp" href="#">Mở trong ứng dụng tạo mã</a></p>
+  <p class="note">2. Nhập mã 6 số ứng dụng đang hiện:</p>
+  <div class="row"><input id="tcode" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="123456"></div>
+  <p class="note">3. Nhập mật khẩu đăng nhập để xác nhận là chính bạn:</p>
+  <div class="row"><input class="grow" type="password" id="tpw" autocomplete="current-password" placeholder="Mật khẩu"><button id="tok2">Xác nhận và bật</button></div>
+ </div>
+ <div id="tbk" class="hide"><p class="note"><b>10 mã dự phòng.</b> Mỗi mã dùng được một lần thay cho mã 6 số khi bạn không có điện thoại bên cạnh. Hãy chép ra giấy hoặc nơi an toàn ngay, trang này không hiện lại.</p><div class="codes" id="tcodes"></div><button class="g sm" id="tbcp" type="button">Chép tất cả mã</button></div>
+ <div id="tfoff" class="hide"><div class="row"><input type="password" id="xp" autocomplete="current-password" placeholder="Mật khẩu"><input id="xc" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" autocomplete="one-time-code" placeholder="Mã 6 số hoặc mã dự phòng"></div>
+  <div class="row"><button class="g" id="tnew">Tạo bộ mã dự phòng mới</button><button class="rl" id="toff">Tắt xác minh hai bước</button></div><p class="note">Tạo bộ mã mới chỉ cần mật khẩu; các mã cũ sẽ hết hiệu lực.</p></div>
+ <p class="note" id="rvn"></p>
+</section>
 <section class="card hide pe" id="mo-rong">
  <h2>Phần mở rộng cho cán bộ, công chức, viên chức, đảng viên</h2>
  <p class="note">Tác nghiệp mặc định là sổ tay công việc chung. Nếu anh/chị cần, bật phần mở rộng để có thêm: mẫu hạn pháp định (công tác cán bộ, đảng viên), tính xếp loại cuối kỳ, sổ công văn, nhân sự, thu báo cáo và lĩnh vực theo công tác đảng, cán bộ. Tắt lúc nào cũng được; việc và ghi chú đã ghi vẫn giữ nguyên.</p>
@@ -29,16 +55,21 @@ button{min-height:40px}input{min-height:40px}
  <div class="row"><button id="pon">Bật</button><button class="g" id="poff">Tắt và xóa thông tin này</button></div>
  </div>
 </section>
+<section class="card hide" id="claudeCard">
+ <h2 id="noi-claude">Nối Claude</h2>
+ <p class="note pe hide">Nối xong, anh/chị nhờ Claude xem, thêm và sửa việc, lịch, văn bản, ghi chú ngay trong cuộc trò chuyện, ví dụ "Hôm nay tôi có việc gì?", "Đánh dấu xong việc họp giao ban". Claude không xóa được gì.</p>
+ <p class="note">Cách nối: trên claude.ai mở Cài đặt (Settings) › Trình kết nối (Connectors) › Thêm trình kết nối tùy chỉnh (Add custom connector), dán địa chỉ dưới đây, rồi đăng nhập Tác nghiệp và bấm Cho phép. Cần gói Claude có trình kết nối tùy chỉnh.</p>
+ <div class="row"><code id="mcpu" class="grow">https://tacnghiep.dev/mcp</code><button class="g" id="mcpc">Chép địa chỉ</button></div>
+ <table id="ct"></table>
+</section>
 <section class="card hide" id="agentCard">
- <h2>Mã nối Claude, AI khác</h2>
+ <h2>Mã nối AI khác</h2>
  <p class="note">Mỗi mã chỉ dùng được cho đúng không gian này (đọc và ghi công việc). Gửi trong tiêu đề <code>Authorization: Bearer &lt;mã&gt;</code>. Thu hồi được bất cứ lúc nào.</p>
- <p class="note hide pe">Không gian cá nhân đã bật mã hóa dữ liệu: mã nối AI chỉ thấy bản đã khóa, không đọc hay ghi được nội dung. Muốn AI làm việc với nội dung thì anh/chị dán nội dung vào cuộc trò chuyện với AI.</p>
  <table id="at"></table><div class="row"><input id="an" placeholder="Tên (vd: Claude)" class="grow"><button id="aadd">Tạo mã</button></div><div id="tok"></div>
 </section>
 <section class="card hide" id="bakCard">
  <h2>Sao lưu dữ liệu</h2>
  <div class="row"><button class="g" id="exp">Tải bản sao lưu toàn bộ dữ liệu (JSON)</button></div>
- <p class="note hide pe">Với không gian cá nhân đã bật mã hóa, bản sao lưu là bản đã khóa; chỉ mở được bằng khóa dữ liệu của anh/chị.</p>
  <h2 style="margin-top:14px">Nhật ký thay đổi gần đây</h2><table id="au"></table>
 </section>
 <section class="card"><h2>Ủng hộ Tác nghiệp</h2><p class="note">Tác nghiệp là dự án phi lợi nhuận, miễn phí cho tài khoản cá nhân. Nếu thấy có ích, anh/chị có thể <a href="/ung-ho" target="_blank" rel="noopener">mời một ly cà phê</a>. Hoàn toàn tự nguyện.</p></section>
@@ -50,7 +81,7 @@ button{min-height:40px}input{min-height:40px}
 </main>
 <script>
 var $=function(i){return document.getElementById(i)},T="";try{T=localStorage.getItem("tn_tenant")||""}catch(e){}
-var FN={items:"Công việc",docs:"Văn bản",units:"Đơn vị",requests:"Yêu cầu báo cáo",staff:"Cán bộ",evals:"Xếp loại"};
+var FN={notes:"Ghi chú",meta:"Cài đặt",items:"Công việc",docs:"Văn bản",units:"Đơn vị",requests:"Yêu cầu báo cáo",staff:"Cán bộ",evals:"Xếp loại"};
 function api(p,b){var o={credentials:"same-origin",headers:{"x-tenant":T}};if(b!==undefined){o.method="POST";o.headers["content-type"]="application/json";o.body=JSON.stringify(b)}
  return fetch("/api"+p,o).then(function(r){return r.json().catch(function(){return {}}).then(function(j){if(r.status===401){location.href="/login.html"}if(!r.ok)throw new Error(j.error||("Lỗi "+r.status));return j})})}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=String(txt);return e}
@@ -58,7 +89,10 @@ function say(t,ok){var e=$("msg");e.textContent=t||"";e.className="msg "+(ok?"ok
 function fmt(s){return s?String(s).slice(0,16).replace("T"," "):""}
 function fill(tbl,head,rows){tbl.textContent="";var h=el("tr");head.forEach(function(x){h.appendChild(el("th",null,x))});tbl.appendChild(h);rows.forEach(function(r){var tr=el("tr");r.forEach(function(c){var td=el("td");if(c&&c.nodeType)td.appendChild(c);else td.textContent=c==null?"":String(c);tr.appendChild(td)});tbl.appendChild(tr)})}
 function loadAgents(){api("/t/agents").then(function(j){fill($("at"),["Tên","Tạo lúc","Dùng gần nhất",""],j.agents.map(function(a){var b=el("button","rl sm","Thu hồi");b.onclick=function(){if(confirm("Thu hồi mã của "+a.name+"? Mã này sẽ không dùng được nữa."))api("/t/agent/revoke",{id:a.id}).then(loadAgents).catch(function(e){say(e.message)})};return [a.name,fmt(a.createdAt),a.lastUsed?fmt(a.lastUsed):"chưa dùng",b]}))}).catch(function(){})}
-function loadAudit(){api("/audit").then(function(j){fill($("au"),["Lúc","Ai","Số thay đổi","Phần"],j.audit.slice(0,40).map(function(a){return [fmt(a.at),a.by,a.n,(a.paths||[]).map(function(p){var c=String(p).split("/")[0];return FN[c]||c}).filter(function(v,k,s){return s.indexOf(v)===k}).join(", ")]}))}).catch(function(){})}
+function loadClaude(){api("/me/claude").then(function(j){var l=j.list||[];if(!l.length){$("ct").textContent="";$("ct").appendChild(el("tr")).appendChild(el("td",null,"Chưa có kết nối nào."));return}
+ fill($("ct"),["Ứng dụng","Không gian","Nối lúc","Dùng gần nhất",""],l.map(function(g){var b=el("button","rl sm","Ngắt");b.onclick=function(){if(confirm("Ngắt kết nối "+g.cl+"? Claude sẽ không vào được Tác nghiệp nữa cho đến khi anh/chị nối lại."))api("/me/claude/revoke",{id:g.id}).then(loadClaude).catch(function(e){say(e.message)})};return [g.cl,g.space,fmt(g.at),g.last?fmt(g.last):"chưa dùng",b]}))}).catch(function(){})}
+$("mcpc").onclick=function(){try{navigator.clipboard.writeText("https://tacnghiep.dev/mcp").then(function(){$("mcpc").textContent="Đã chép"})}catch(e){}};
+function loadAudit(){api("/audit").then(function(j){fill($("au"),["Lúc","Ai","Số thay đổi","Phần"],j.audit.slice(0,40).map(function(a){return [fmt(a.at),a.by,a.n,(a.paths||[]).map(function(p){var c=String(p).replace(/^[a-z]+ /,"").split("/")[0];return FN[c]||c}).filter(function(v,k,s){return s.indexOf(v)===k}).join(", ")]}))}).catch(function(){})}
 $("aadd").onclick=function(){api("/t/agent",{name:$("an").value.trim()}).then(function(j){var d=$("tok");d.textContent="Mã chỉ hiện một lần, hãy lưu ngay: ";d.appendChild(el("code",null,j.token));$("an").value="";loadAgents()}).catch(function(e){say(e.message)})};
 $("exp").onclick=function(){api("/export").then(function(j){var a=el("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(j)],{type:"application/json"}));a.download="sao-luu-"+new Date().toISOString().slice(0,10)+".json";a.click()}).catch(function(e){say(e.message)})};
 $("dgo").onclick=function(){if($("dc").value.trim().toUpperCase()!=="XÓA"){say("Gõ chữ XÓA vào ô để xác nhận.");return}if(!confirm("Xóa hẳn tài khoản cá nhân và toàn bộ dữ liệu? Không khôi phục được."))return;
@@ -70,14 +104,42 @@ var TRK={none:"Đang tắt: bạn đang dùng sổ tay công việc chung.",nd33
 function trkShow(v){v=TRK[v]?v:"none";$("trk").value=v;$("tst").textContent=TRK[v]}
 $("tsv").onclick=function(){api("/me/track",{track:$("trk").value}).then(function(j){trkShow(j.track);say(j.track==="none"?"Đã tắt phần mở rộng.":"Đã bật phần mở rộng. Về màn hình làm việc để dùng.",true)}).catch(function(e){say(e.message)})};
 $("poff").onclick=function(){api("/me/party",{on:false}).then(function(j){partyShow(j.party);say("Đã tắt và xóa thông tin đảng viên.",true)}).catch(function(e){say(e.message)})};
-api("/me").then(function(me){$("who").textContent=me.email;var ts=me.tenants||[],t=ts.filter(function(x){return x.tenant===T})[0]||(ts.length===1?ts[0]:null);
+
+/* tài khoản tên đăng nhập: đổi mật khẩu (dữ liệu cũ chưa chuyển thì bọc lại khóa), xác minh hai bước */
+var A=window.TNAUTH,UN="",PT="";
+function busy(b,on){b.disabled=on}
+function showCodes(list){$("tbk").classList.remove("hide");var c=$("tcodes");c.textContent="";list.forEach(function(x){c.appendChild(el("div",null,x))});$("tbcp").onclick=function(){try{navigator.clipboard.writeText(list.join("\n")).then(function(){$("tbcp").textContent="Đã chép"})}catch(e){}}}
+function tfaLoad(){api("/auth/pw/status").then(function(j){
+  $("tfs").textContent=j.twofa?"Đang bật. Còn "+j.backups+" mã dự phòng chưa dùng.":"Đang tắt.";
+  $("tfon").classList.toggle("hide",!!j.twofa);$("tfoff").classList.toggle("hide",!j.twofa);$("tfset").classList.add("hide");
+  $("rvn").textContent=j.recovery?"Quên mật khẩu: dùng mã khôi phục 24 ký tự ở trang đăng nhập.":"Lưu ý: máy chủ chưa ghi nhận mã khôi phục của bạn, nên chức năng Quên mật khẩu chưa dùng được. Mở màn hình làm việc: phần mềm sẽ hỏi lại mã khôi phục để hoàn tất.";
+}).catch(function(e){$("tfs").textContent=e.message})}
+$("pgo").onclick=function(){var o=$("po").value,n=$("pn").value,pr=A.passProblem(n,$("pn2").value);if(pr){say(pr);return}if(!o){say("Nhập mật khẩu hiện tại.");return}
+  var b=$("pgo");busy(b,true);say("Đang đổi…",true);var kb=null;
+  // kiểm khóa dữ liệu trước, để không đổi mật khẩu đăng nhập khi không mở được dữ liệu bằng mật khẩu cũ
+  // khóa dữ liệu được bọc lại trên máy này, rồi gửi cùng lệnh đổi mật khẩu: máy chủ đổi cả hai hoặc không đổi gì
+  (PT?fetch("/api/key",{credentials:"same-origin",cache:"no-store",headers:{"x-tenant":PT}}).then(function(r){return r.ok?r.json():{}}):Promise.resolve({})).then(function(j){kb=j.kb&&!j.kb.srv?j.kb:null;return kb?window.TNE2E.rewrap(kb,o,false,n):null}).then(function(nkb){
+    return Promise.all([A.authKey(UN,o),A.authKey(UN,n)]).then(function(x){return api("/auth/pw/change",{a:x[0],n:x[1],kb:nkb||undefined})})
+  }).then(function(){$("po").value=$("pn").value=$("pn2").value="";say("Đã đổi mật khẩu. Lần sau đăng nhập bằng mật khẩu mới.",true)})
+  .catch(function(e){var m=String(e&&(e.message||e.name));if(!/OperationError|decrypt|không mở/i.test(m)){say(m);return}A.authKey(UN,o).then(function(a){return api("/auth/pw/check",{a:a})}).then(function(){say("Mật khẩu đăng nhập đúng, nhưng dữ liệu đang khóa bằng mật khẩu cũ hơn. Hãy mở màn hình làm việc một lần để cập nhật khóa dữ liệu, rồi đổi lại.")},function(){say("Mật khẩu hiện tại chưa đúng.")})}).then(function(){busy($("pgo"),false)})};
+$("ton").onclick=function(){api("/auth/2fa/begin",{}).then(function(j){var k=j.secret.replace(/(.{4})/g,"$1 ").trim();$("tsec").textContent=k;$("tfset").classList.remove("hide");$("tfon").classList.add("hide");
+  $("tcp").onclick=function(){try{navigator.clipboard.writeText(j.secret).then(function(){$("tcp").textContent="Đã chép"})}catch(e){}};
+  $("tapp").href="otpauth://totp/"+encodeURIComponent("Tác nghiệp:"+UN)+"?secret="+j.secret+"&issuer="+encodeURIComponent("Tác nghiệp");$("tcode").focus()}).catch(function(e){say(e.message)})};
+$("tok2").onclick=function(){var c=$("tcode").value.replace(/\D/g,""),pw=$("tpw").value;if(c.length!==6){say("Nhập đủ 6 số.");return}if(!pw){say("Nhập mật khẩu đăng nhập.");return}
+  A.authKey(UN,pw).then(function(a){return api("/auth/2fa/on",{code:c,a:a})}).then(function(j){$("tpw").value="";return j}).then(function(j){$("tcode").value="";say("Đã bật xác minh hai bước.",true);showCodes(j.backups);tfaLoad()}).catch(function(e){say(e.message)})};
+$("tnew").onclick=function(){var p=$("xp").value;if(!p){say("Nhập mật khẩu.");return}
+  A.authKey(UN,p).then(function(a){return api("/auth/2fa/backups",{a:a})}).then(function(j){$("xp").value="";say("Đã tạo bộ mã dự phòng mới.",true);showCodes(j.backups);tfaLoad()}).catch(function(e){say(e.message)})};
+$("toff").onclick=function(){var p=$("xp").value,c=$("xc").value.trim();if(!p||!c){say("Nhập mật khẩu và mã xác thực.");return}if(!confirm("Tắt xác minh hai bước? Tài khoản chỉ còn bảo vệ bằng mật khẩu."))return;
+  A.authKey(UN,p).then(function(a){return api("/auth/2fa/off",{a:a,code:c})}).then(function(){$("xp").value=$("xc").value="";$("tbk").classList.add("hide");say("Đã tắt xác minh hai bước.",true);tfaLoad()}).catch(function(e){say(e.message)})};
+api("/me").then(function(me){$("who").textContent=me.email||me.user;if(me.acct==="pw"){UN=me.user;PT=((me.tenants||[]).filter(function(x){return x.kind==="personal"&&x.role==="owner"})[0]||{}).tenant||"";$("un").textContent=me.user;$("bao-mat").classList.remove("hide");tfaLoad()}var ts=me.tenants||[],t=ts.filter(function(x){return x.tenant===T})[0]||(ts.length===1?ts[0]:null);
  if(!t){say("Chưa chọn nơi làm việc. Về trang đăng nhập để chọn.");return}T=t.tenant;
  var personal=t.kind==="personal",own=personal||t.role==="owner"||t.role==="admin";
  $("title").textContent=personal?"Cài đặt không gian cá nhân":"Cài đặt "+t.name;
  if(personal)[].forEach.call(document.querySelectorAll(".pe"),function(x){x.classList.remove("hide")});
  if(personal){partyShow(!!(t.profile&&t.profile.party));trkShow((t.profile||{}).track)}
- if(!own){say("Tài khoản này không có mục cài đặt nào.");return}
- if(!t.modules||t.modules.indexOf("ai")>=0){$("agentCard").classList.remove("hide");loadAgents()}
+ if(!t.modules||t.modules.indexOf("ai")>=0){$("claudeCard").classList.remove("hide");loadClaude();if(location.hash==="#noi-claude")setTimeout(function(){$("claudeCard").scrollIntoView()},50)}
+ if(!own){if(t.modules&&t.modules.indexOf("ai")<0)say("Tài khoản này không có mục cài đặt nào.");return}
+ if(!personal&&(!t.modules||t.modules.indexOf("ai")>=0)){$("agentCard").classList.remove("hide");loadAgents()}
  $("bakCard").classList.remove("hide");loadAudit();
 }).catch(function(){location.href="/login.html"});
 </script></body></html>
